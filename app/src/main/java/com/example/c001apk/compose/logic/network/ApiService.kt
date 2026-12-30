@@ -20,6 +20,7 @@ import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part
 import retrofit2.http.Query
+import retrofit2.http.QueryMap
 import retrofit2.http.Url
 
 /**
@@ -283,30 +284,26 @@ interface ApiService {
 
     /** 把帖子加入收藏单（官方接口 /v6/collection/addItem）
      * id=收藏单id（可逗号多个）&cancelId=&targetId=帖子id&type=feed */
-    @POST("/v6/collection/addItem")
-    @FormUrlEncoded
+    @GET("/v6/collection/addItem")
     fun postCollectionAdd(
-        @FieldMap data: HashMap<String, String>
+        @QueryMap data: HashMap<String, String>
     ): Call<LikeResponse>
 
     /** 从收藏单移除单条动态（官方接口 /v6/collection/removeItem），itemId=collection_item_info.id */
-    @POST("/v6/collection/removeItem")
-    @FormUrlEncoded
+    @GET("/v6/collection/removeItem")
     fun postCollectionRemove(
-        @FieldMap data: HashMap<String, String>
+        @QueryMap data: HashMap<String, String>
     ): Call<LikeResponse>
 
     /** 删除整个收藏单（官方接口 /v6/collection/delete），id=收藏单id */
-    @POST("/v6/collection/delete")
-    @FormUrlEncoded
+    @GET("/v6/collection/delete")
     fun postCollectionDelete(
-        @FieldMap data: HashMap<String, String>
+        @QueryMap data: HashMap<String, String>
     ): Call<LikeResponse>
 
-    @POST("/v6/collection/create")
-    @FormUrlEncoded
+    @GET("/v6/collection/create")
     fun postCollectionCreate(
-        @FieldMap data: HashMap<String, String>
+        @QueryMap data: HashMap<String, String>
     ): Call<LikeResponse>
 
     @POST("/v6/upload/ossUploadPrepare")
