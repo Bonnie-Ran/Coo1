@@ -396,7 +396,6 @@ fun SettingsScreen(
                 value = autoCleanEnabled,
                 leadingImageVector = Icons.Outlined.CleaningServices,
                 headlineText = "自动清理缓存",
-                supportingText = "缓存超过阈值时每天自动清理一次",
             ) { enabled ->
                 autoCleanEnabled = enabled
                 AutoCacheCleaner.setEnabled(context, enabled)
@@ -407,6 +406,14 @@ fun SettingsScreen(
                 supportingText = "${autoCleanThreshold} MB",
             ) {
                 showAutoCleanThresholdDialog = true
+            }
+            BasicListItem(
+                leadingImageVector = Icons.Outlined.CleaningServices,
+                headlineText = "清理缓存",
+                supportingText = cacheSize
+            ) {
+                cacheSize = getTotalCacheSize(context)
+                showCleanCacheDialog = true
             }
 
             BasicListItem(leadingText = "其他")
@@ -423,14 +430,6 @@ fun SettingsScreen(
                 supportingText = "${BuildConfig.VERSION_NAME}(${BuildConfig.VERSION_CODE})"
             ) {
                 onAboutClick()
-            }
-            BasicListItem(
-                leadingImageVector = Icons.Outlined.CleaningServices,
-                headlineText = "清理缓存",
-                supportingText = cacheSize
-            ) {
-                cacheSize = getTotalCacheSize(context)
-                showCleanCacheDialog = true
             }
 
             // 列表可以滑到底栏下方；留出距离保证最后一个项目仍能点击。
