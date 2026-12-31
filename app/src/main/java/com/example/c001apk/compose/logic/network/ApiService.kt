@@ -284,26 +284,30 @@ interface ApiService {
 
     /** 把帖子加入收藏单（官方接口 /v6/collection/addItem）
      * id=收藏单id（可逗号多个）&cancelId=&targetId=帖子id&type=feed */
-    @GET("/v6/collection/addItem")
+    @POST("/v6/collection/addItem")
+    @FormUrlEncoded
     fun postCollectionAdd(
-        @QueryMap data: HashMap<String, String>
+        @FieldMap data: HashMap<String, String>
     ): Call<LikeResponse>
 
     /** 从收藏单移除单条动态（官方接口 /v6/collection/removeItem），itemId=collection_item_info.id */
-    @GET("/v6/collection/removeItem")
+    @POST("/v6/collection/removeItem")
+    @FormUrlEncoded
     fun postCollectionRemove(
-        @QueryMap data: HashMap<String, String>
+        @FieldMap data: HashMap<String, String>
     ): Call<LikeResponse>
 
     /** 删除整个收藏单（官方接口 /v6/collection/delete），id=收藏单id */
-    @GET("/v6/collection/delete")
+    @POST("/v6/collection/delete")
+    @FormUrlEncoded
     fun postCollectionDelete(
-        @QueryMap data: HashMap<String, String>
+        @FieldMap data: HashMap<String, String>
     ): Call<LikeResponse>
 
-    @GET("/v6/collection/create")
+    @POST("/v6/collection/create")
+    @FormUrlEncoded
     fun postCollectionCreate(
-        @QueryMap data: HashMap<String, String>
+        @FieldMap data: HashMap<String, String>
     ): Call<LikeResponse>
 
     @POST("/v6/upload/ossUploadPrepare")
