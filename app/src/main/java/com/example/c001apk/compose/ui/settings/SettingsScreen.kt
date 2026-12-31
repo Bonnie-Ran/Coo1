@@ -45,6 +45,7 @@ import androidx.compose.material.icons.outlined.InvertColors
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Smartphone
+import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.TravelExplore
 import androidx.compose.material3.AlertDialog
@@ -100,6 +101,7 @@ import com.example.c001apk.compose.ui.component.settings.DropdownListItem
 import com.example.c001apk.compose.ui.component.settings.SelectionItem
 import com.example.c001apk.compose.ui.component.settings.StateDropdownListItem
 import com.example.c001apk.compose.ui.component.settings.SwitchListItem
+import com.example.c001apk.compose.util.AutoCacheCleaner
 import com.example.c001apk.compose.util.CacheDataManager.clearAllCache
 import com.example.c001apk.compose.util.CacheDataManager.getTotalCacheSize
 import com.example.c001apk.compose.util.FontManager
@@ -213,6 +215,9 @@ fun SettingsScreen(
     var showCleanCacheDialog by remember { mutableStateOf(false) }
     var showThemeTypeDialog by remember { mutableStateOf(false) }
     var cacheSize by remember { mutableStateOf(getTotalCacheSize(context)) }
+    var autoCleanEnabled by remember { mutableStateOf(AutoCacheCleaner.isEnabled(context)) }
+    var autoCleanThreshold by remember { mutableStateOf(AutoCacheCleaner.getThresholdMb(context)) }
+    var showAutoCleanThresholdDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -386,6 +391,24 @@ fun SettingsScreen(
                 viewModel.setCheckCount(it)
             }*/
 
+            BasicListItem(leadingText = "缓存")
+            SwitchListItem(
+                value = autoCleanEnabled,
+                leadingImageVector = Icons.Outlined.CleaningServices,
+                headlineText = "自动清理缓存",
+                supportingText = "缓存超过阈值时每天自动清理一次",
+            ) { enabled ->
+                autoCleanEnabled = enabled
+                AutoCacheCleaner.setEnabled(context, enabled)
+            }
+            BasicListItem(
+                leadingImageVector = Icons.Outlined.Storage,
+                headlineText = "自动清理阈值",
+                supportingText = "${autoCleanThreshold} MB",
+            ) {
+                showAutoCleanThresholdDialog = true
+            }
+
             BasicListItem(leadingText = "其他")
             BasicListItem(
                 leadingImageVector = Icons.Outlined.Smartphone,
@@ -432,6 +455,24 @@ fun SettingsScreen(
                     setData = {
                         showImageQualityDialog = false
                         viewModel.setImageQuality(it)
+                    }
+                )
+            }
+
+            showAutoCleanThresholdDialog -> {
+                ListItemDialog(
+                    title = "自动清理阈值",
+                    list = AutoCacheCleaner.thresholdOptions.map { "$it MB" },
+                    selected = AutoCacheCleaner.thresholdOptions.indexOf(autoCleanThreshold)
+                        .coerceAtLeast(0),
+                    onDismiss = {
+                        showAutoCleanThresholdDialog = false
+                    },
+                    setData = {
+                        showAutoCleanThresholdDialog = false
+                        val mb = AutoCacheCleaner.thresholdOptions[it]
+                        autoCleanThreshold = mb
+                        AutoCacheCleaner.setThresholdMb(context, mb)
                     }
                 )
             }

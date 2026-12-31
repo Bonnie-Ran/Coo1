@@ -22,8 +22,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
@@ -32,6 +34,7 @@ import com.example.c001apk.compose.logic.repository.NetworkRepo
 import com.example.c001apk.compose.logic.repository.UserPreferencesRepository
 import com.example.c001apk.compose.ui.settings.SettingsViewModel
 import com.example.c001apk.compose.ui.theme.C001apkComposeTheme
+import com.example.c001apk.compose.util.AutoCacheCleaner
 import com.example.c001apk.compose.util.CookieUtil.apiVersion
 import com.example.c001apk.compose.util.CookieUtil.imageFilter
 import com.example.c001apk.compose.util.CookieUtil.imageQuality
@@ -80,6 +83,12 @@ class MainActivity : ComponentActivity() {
         runCatching {
             val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
             imm.hideSoftInputFromWindow(window.decorView.windowToken, 0)
+        }
+        // 自动清理缓存：阈值触发 + 每天最多一次，后台线程扫描，不阻塞 UI
+        runCatching {
+            lifecycleScope.launch(Dispatchers.IO) {
+                AutoCacheCleaner.maybeAutoClean(applicationContext)
+            }
         }
     }
 
