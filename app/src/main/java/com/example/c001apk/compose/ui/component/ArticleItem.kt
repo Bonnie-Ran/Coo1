@@ -24,6 +24,10 @@ fun LazyListScope.ArticleItem(
     onOpenLink: (String, String?) -> Unit,
     onCopyText: (String?) -> Unit,
     onLike: () -> Unit,
+    onCollect: () -> Unit = {},
+    onCollectPick: (() -> Unit)? = null,
+    isFav: Boolean = false,
+    favNum: String = "",
     @Suppress("UNUSED_PARAMETER") onViewUser: (String) -> Unit,
 ) {
 
@@ -79,8 +83,13 @@ fun LazyListScope.ArticleItem(
             dateline = response.dateline ?: 0,
             replyNum = response.replynum.orEmpty(),
             likeNum = response.likenum.orEmpty(),
+            favNum = favNum,
+            isFav = isFav,
+            feedId = response.id,
             onViewFeed = {},
             onLike = onLike,
+            onCollect = onCollect,
+            onCollectPick = onCollectPick,
             like = response.userAction?.like,
         )
     }

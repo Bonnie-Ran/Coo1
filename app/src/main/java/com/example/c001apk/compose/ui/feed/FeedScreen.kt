@@ -430,6 +430,22 @@ fun FeedScreen(
                                         )
                                     }
                                 },
+                                onCollect = {
+                                    if (isLogin) {
+                                        val currentFav =
+                                            (response.userAction?.collect ?: 0) == 1
+                                        pickViewModel.quickFavorite(
+                                            response.id.orEmpty(),
+                                            !currentFav
+                                        ) { needPick, _, msg ->
+                                            if (needPick) showCollectDialog = true
+                                            if (msg.isNotEmpty()) context.makeToast(msg)
+                                        }
+                                    }
+                                },
+                                onCollectPick = { showCollectDialog = true },
+                                isFav = (response.userAction?.collect ?: 0) == 1,
+                                favNum = response.favnum.orEmpty(),
                                 onViewUser = onViewUser,
                             )
                         } else {
