@@ -31,7 +31,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.toArgb
@@ -80,9 +79,8 @@ fun FeedReplyCard(
 
     val isFeedReply by lazy { data.fetchType == "feed_reply" }
     val isLikeReply by lazy { data.likeUserInfo != null }
+    val horizontal by lazy { if (isFeedReply) 4.dp else 10.dp }
     val vertical by lazy { if (isFeedReply) 12.dp else 10.dp }
-    // 卡片内边距：18dp 圆角白卡必须留够边距，否则内容会顶到圆角弧线上
-    val cardPadding by lazy { if (isFeedReply) 12.dp else 10.dp }
 
     // 读取全局点赞同步缓存：跨页面（详情/列表/回复）实时显示最新图标与计数
     val sync = LikeStateSync.get(data.id.orEmpty())
@@ -93,12 +91,16 @@ fun FeedReplyCard(
         modifier = modifier
             .padding(
                 horizontal = if (isFeedReply) 12.dp else 10.dp,
-                vertical = 5.dp
+                vertical = if (isFeedReply) 4.dp else 0.dp
             )
             .fillMaxWidth()
-            .shadow(1.dp, RoundedCornerShape(18.dp), clip = false)
-            .clip(RoundedCornerShape(18.dp))
-            .background(cardBg())
+            .clip(if (isFeedReply) RoundedCornerShape(18.dp) else MaterialTheme.shapes.medium)
+            .background(
+                if ((isTotalReply && !isTopReply) || !isFeedReply)
+                    cardBg()
+                else
+                    MaterialTheme.colorScheme.surface
+            )
             .combinedClickable(
                 onClick = {
                     if (isLikeReply) {
@@ -122,7 +124,7 @@ fun FeedReplyCard(
                     onCopyText(data.message)
                 }
             )
-            .padding(start = cardPadding, bottom = vertical)
+            .padding(start = horizontal, bottom = vertical)
     ) {
 
         val (avatar, username, expand, message, image, dateLine, reply, like, replyRows, likeReply, feed) = createRefs()
@@ -170,7 +172,7 @@ fun FeedReplyCard(
                 .padding(
                     start = if (!isLikeReply && data.feed == null) 10.dp else 0.dp,
                     top = if (!isLikeReply && data.feed == null) 5.dp else 10.dp,
-                    end = cardPadding
+                    end = horizontal
                 )
                 .constrainAs(message) {
                     start.linkTo(if (!isLikeReply && data.feed == null) avatar.end else parent.start)
@@ -217,8 +219,8 @@ fun FeedReplyCard(
             ConstraintLayout(
                 modifier = Modifier
                     .padding(top = 10.dp, end = 10.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.colorScheme.surface)
                     .constrainAs(likeReply) {
                         start.linkTo(parent.start)
                         top.linkTo(message.bottom)
@@ -290,7 +292,7 @@ fun FeedReplyCard(
                         .padding(
                             start = if (data.feed != null) 0.dp else 10.dp,
                             top = 10.dp,
-                            end = cardPadding
+                            end = horizontal
                         )
                         .clip(MaterialTheme.shapes.medium)
                         .constrainAs(image) {
@@ -306,8 +308,8 @@ fun FeedReplyCard(
                 ConstraintLayout(
                     modifier = Modifier
                         .padding(top = 10.dp, end = 10.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(MaterialTheme.colorScheme.surface)
                         .constrainAs(feed) {
                             start.linkTo(parent.start)
                             top.linkTo(
@@ -394,7 +396,7 @@ fun FeedReplyCard(
 
             Ios26IconText(
                 modifier = Modifier
-                    .padding(top = 10.dp, end = cardPadding)
+                    .padding(top = 10.dp, end = horizontal)
                     .constrainAs(like) {
                         top.linkTo(
                             if (data.feed != null)
@@ -493,10 +495,10 @@ fun FeedReplyCard(
                 ReplyRows(
                     modifier = Modifier
                         .padding(start = 10.dp, top = 10.dp, end = 16.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(cardBg())
                         .constrainAs(replyRows) {
-                            // 挂在点赞按钮下方，避免与回复/点赞胶囊挤在同一水平带里
+                            // 挂在点赞按钮下方，留 8dp 间距，避免与回复/点赞按钮挤在同一水平带
                             top.linkTo(like.bottom, margin = 8.dp)
                             start.linkTo(avatar.end)
                             end.linkTo(parent.end)
