@@ -10,7 +10,9 @@ import com.example.c001apk.compose.ui.component.Ios26TopBar
 
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,7 +47,6 @@ import androidx.compose.material.icons.outlined.InvertColors
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Smartphone
-import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.TravelExplore
 import androidx.compose.material3.AlertDialog
@@ -61,6 +62,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -72,6 +75,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -217,7 +221,6 @@ fun SettingsScreen(
     var cacheSize by remember { mutableStateOf(getTotalCacheSize(context)) }
     var autoCleanEnabled by remember { mutableStateOf(AutoCacheCleaner.isEnabled(context)) }
     var autoCleanThreshold by remember { mutableStateOf(AutoCacheCleaner.getThresholdMb(context)) }
-    var showAutoCleanThresholdDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -392,27 +395,14 @@ fun SettingsScreen(
             }*/
 
             BasicListItem(leadingText = "缓存")
-            SwitchListItem(
-                value = autoCleanEnabled,
-                leadingImageVector = Icons.Outlined.CleaningServices,
-                headlineText = "自动清理缓存",
-            ) { enabled ->
-                autoCleanEnabled = enabled
-                AutoCacheCleaner.setEnabled(context, enabled)
-            }
-            BasicListItem(
-                leadingImageVector = Icons.Outlined.Storage,
-                headlineText = "自动清理阈值",
-                supportingText = "${autoCleanThreshold} MB",
-            ) {
-                showAutoCleanThresholdDialog = true
-            }
             BasicListItem(
                 leadingImageVector = Icons.Outlined.CleaningServices,
-                headlineText = "清理缓存",
-                supportingText = cacheSize
+                headlineText = "缓存管理",
+                supportingText = cacheSize,
             ) {
                 cacheSize = getTotalCacheSize(context)
+                autoCleanEnabled = AutoCacheCleaner.isEnabled(context)
+                autoCleanThreshold = AutoCacheCleaner.getThresholdMb(context)
                 showCleanCacheDialog = true
             }
 
@@ -454,24 +444,6 @@ fun SettingsScreen(
                     setData = {
                         showImageQualityDialog = false
                         viewModel.setImageQuality(it)
-                    }
-                )
-            }
-
-            showAutoCleanThresholdDialog -> {
-                ListItemDialog(
-                    title = "自动清理阈值",
-                    list = AutoCacheCleaner.thresholdOptions.map { "$it MB" },
-                    selected = AutoCacheCleaner.thresholdOptions.indexOf(autoCleanThreshold)
-                        .coerceAtLeast(0),
-                    onDismiss = {
-                        showAutoCleanThresholdDialog = false
-                    },
-                    setData = {
-                        showAutoCleanThresholdDialog = false
-                        val mb = AutoCacheCleaner.thresholdOptions[it]
-                        autoCleanThreshold = mb
-                        AutoCacheCleaner.setThresholdMb(context, mb)
                     }
                 )
             }
@@ -555,6 +527,16 @@ fun SettingsScreen(
             showCleanCacheDialog -> {
                 CleanCacheDialog(
                     cacheSize = cacheSize,
+                    autoCleanEnabled = autoCleanEnabled,
+                    autoCleanThreshold = autoCleanThreshold,
+                    onToggleAutoClean = { enabled ->
+                        autoCleanEnabled = enabled
+                        AutoCacheCleaner.setEnabled(context, enabled)
+                    },
+                    onPickThreshold = {
+                        autoCleanThreshold = it
+                        AutoCacheCleaner.setThresholdMb(context, it)
+                    },
                     onDismiss = {
                         showCleanCacheDialog = false
                     },
@@ -573,6 +555,10 @@ fun SettingsScreen(
 @Composable
 fun CleanCacheDialog(
     cacheSize: String,
+    autoCleanEnabled: Boolean,
+    autoCleanThreshold: Int,
+    onToggleAutoClean: (Boolean) -> Unit,
+    onPickThreshold: (Int) -> Unit,
     onDismiss: () -> Unit,
     onClean: () -> Unit
 ) {
@@ -597,7 +583,84 @@ fun CleanCacheDialog(
             }
         },
         text = {
-            Text(text = "当前缓存大小: $cacheSize")
+            Column(modifier = Modifier.fillMaxWidth()) {
+                // 当前缓存大小
+                Text(
+                    text = "当前缓存大小: $cacheSize",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                // 自动清理开关
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "自动清理缓存",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Text(
+                            text = "超过阈值时每天自动清理一次",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = autoCleanEnabled,
+                        onCheckedChange = { onToggleAutoClean(it) },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Color.White,
+                            checkedTrackColor = Color(0xFF34C759),
+                            checkedBorderColor = Color.Transparent,
+                            uncheckedThumbColor = Color.White,
+                            uncheckedTrackColor = Color(0xFFE5E5EA),
+                            uncheckedBorderColor = Color.Transparent,
+                        )
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // 阈值选择
+                Text(
+                    text = "自动清理阈值",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 6.dp),
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    AutoCacheCleaner.thresholdOptions.forEach { mb ->
+                        val selected = mb == autoCleanThreshold
+                        Text(
+                            text = "${mb}MB",
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(
+                                    if (selected) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.surfaceContainerHigh
+                                )
+                                .clickable { onPickThreshold(mb) }
+                                .padding(vertical = 9.dp),
+                            textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (selected) Color.White
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
         },
         title = {
             Text(

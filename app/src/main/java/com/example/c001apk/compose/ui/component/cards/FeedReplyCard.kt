@@ -48,6 +48,7 @@ import com.example.c001apk.compose.ui.component.CoilLoader
 import com.example.c001apk.compose.ui.component.Ios26IconText
 import com.example.c001apk.compose.ui.component.LinkText
 import com.example.c001apk.compose.ui.component.NineImageView
+import com.example.c001apk.compose.ui.theme.cardBg
 import com.example.c001apk.compose.util.CookieUtil
 import com.example.c001apk.compose.util.CookieUtil.isLogin
 import com.example.c001apk.compose.util.DateUtils.fromToday
@@ -97,7 +98,7 @@ fun FeedReplyCard(
             .fillMaxWidth()
             .shadow(1.dp, RoundedCornerShape(18.dp), clip = false)
             .clip(RoundedCornerShape(18.dp))
-            .background(MaterialTheme.colorScheme.surface)
+            .background(cardBg())
             .combinedClickable(
                 onClick = {
                     if (isLikeReply) {
@@ -495,7 +496,8 @@ fun FeedReplyCard(
                         .clip(RoundedCornerShape(12.dp))
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                         .constrainAs(replyRows) {
-                            top.linkTo(dateLine.bottom)
+                            // 挂在点赞按钮下方，避免与回复/点赞胶囊挤在同一水平带里
+                            top.linkTo(like.bottom, margin = 8.dp)
                             start.linkTo(avatar.end)
                             end.linkTo(parent.end)
                             width = Dimension.fillToConstraints
