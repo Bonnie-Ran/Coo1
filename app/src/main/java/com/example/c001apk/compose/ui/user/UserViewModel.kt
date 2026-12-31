@@ -46,8 +46,8 @@ class UserViewModel @AssistedInject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             networkRepo.getUserSpace(uid)
                 .collect { state ->
-                    userState = state
                     if (state is LoadingState.Success) {
+                        userState = state
                         val response = state.response
                         uid = response.uid.orEmpty()
                         username = response.username.orEmpty()
@@ -60,9 +60,12 @@ class UserViewModel @AssistedInject constructor(
                         // 服务端返回 status=-10001 + message=URL：这是「跳转类」响应，
                         // 不是错误。典型例子是酷安小秘书(uid=10086)：
                         // /v6/user/space?uid=10086 -> https://m.coolapk.com/mp/user/xms
-                        // 该网页早已下线(400)，所以改走 feedList 兜底拿到用户信息，
-                        // 不再把这个 URL 当成错误提示弹出来。
+                        // 该网页早已下线(400)，所以改走 feedList 兜底拿到用户信息。
+                        // 注意：不能先把 Error 赋给 userState，否则 LoadingCard 会先
+                        // 把那个 URL 渲染出来闪一下，再被兜底结果覆盖。
                         fallbackFromFeedList()
+                    } else {
+                        userState = state
                     }
                     isRefreshing = false
                 }

@@ -13,15 +13,24 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.isVisible
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.c001apk.compose.ui.base.BaseViewModel
+import com.example.c001apk.compose.ui.collection.CollectionPickDialog
+import com.example.c001apk.compose.ui.collection.CollectionPickViewModel
 import com.example.c001apk.compose.util.ReportType
 import com.example.c001apk.compose.util.isScrollingUp
+import com.example.c001apk.compose.util.makeToast
 
 /**
  * Created by bggRGjQaUbCoE on 2024/6/10
@@ -59,6 +68,21 @@ fun CommonScreen(
     val layoutDirection = LocalLayoutDirection.current
     val state = rememberPullToRefreshState()
     val lazyListState = rememberLazyListState()
+
+    // 默认收藏处理：所有用 CommonScreen 的页面（通知/话题/搜索/应用/轮播等）
+    // 都能点收藏，不需要每个页面自己接 CollectionPickViewModel。
+    val context = LocalContext.current
+    val defaultPickViewModel = hiltViewModel<CollectionPickViewModel>()
+    var collectTarget by remember { mutableStateOf<String?>(null) }
+    val effectiveOnCollect = onCollect ?: { feedId, want ->
+        defaultPickViewModel.quickFavorite(feedId, want) { needPick, _, msg ->
+            if (needPick) collectTarget = feedId
+            if (msg.isNotEmpty()) context.makeToast(msg)
+        }
+    }
+    val effectiveOnCollectPick = onCollectPick ?: { feedId ->
+        collectTarget = feedId
+    }
 
     LaunchedEffect(refreshState) {
         if (refreshState == true) {
@@ -126,8 +150,8 @@ fun CommonScreen(
                 onHandleMessage = onHandleMessage,
                 onViewChat = onViewChat,
                 onDeleteNotice = onDeleteNotice,
-                onCollect = onCollect,
-                onCollectPick = onCollectPick,
+                onCollect = effectiveOnCollect,
+                onCollectPick = effectiveOnCollectPick,
                 onDeleteCollection = onDeleteCollection,
                 forceCollected = forceCollected,
                 collapsingIds = collapsingIds,
@@ -141,6 +165,14 @@ fun CommonScreen(
             )
 
         }
+    }
+
+    collectTarget?.let { feedId ->
+        CollectionPickDialog(
+            targetId = feedId,
+            onDismiss = { collectTarget = null },
+            onCollected = { collectTarget = null },
+        )
     }
 
 }

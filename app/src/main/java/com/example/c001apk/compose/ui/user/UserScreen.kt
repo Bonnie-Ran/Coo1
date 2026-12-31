@@ -1,4 +1,6 @@
 package com.example.c001apk.compose.ui.user
+import com.example.c001apk.compose.ui.collection.CollectionPickDialog
+import com.example.c001apk.compose.ui.collection.CollectionPickViewModel
 import com.example.c001apk.compose.ui.component.Ios26TopBar
 
 import androidx.compose.material.icons.filled.MoreHoriz
@@ -86,6 +88,8 @@ fun UserScreen(
     val layoutDirection = LocalLayoutDirection.current
 
     val context = LocalContext.current
+    val pickViewModel = hiltViewModel<CollectionPickViewModel>()
+    var collectTarget by remember { mutableStateOf<String?>(null) }
     val state = rememberPullToRefreshState()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val viewModel =
@@ -268,6 +272,16 @@ fun UserScreen(
                         onBlockUser = { uid, _ ->
                             viewModel.onBlockUser(uid)
                         },
+                        // 用户主页里的帖子也能收藏（原来没传，点了只改本地状态、不发请求）
+                        onCollect = { feedId, want ->
+                            pickViewModel.quickFavorite(feedId, want) { needPick, _, msg ->
+                                if (needPick) collectTarget = feedId
+                                if (msg.isNotEmpty()) context.makeToast(msg)
+                            }
+                        },
+                        onCollectPick = { feedId ->
+                            collectTarget = feedId
+                        },
                     )
 
                     FooterCard(
@@ -322,6 +336,14 @@ fun UserScreen(
     viewModel.toastText?.let {
         viewModel.resetToastText()
         context.makeToast(it)
+    }
+
+    collectTarget?.let { feedId ->
+        CollectionPickDialog(
+            targetId = feedId,
+            onDismiss = { collectTarget = null },
+            onCollected = { collectTarget = null },
+        )
     }
 
 }

@@ -31,6 +31,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.c001apk.compose.logic.providable.LocalUserPreferences
+import com.example.c001apk.compose.ui.collection.CollectionPickDialog
+import com.example.c001apk.compose.ui.collection.CollectionPickViewModel
 import com.example.c001apk.compose.ui.component.FooterCard
 import com.example.c001apk.compose.ui.component.ItemCard
 import com.example.c001apk.compose.ui.component.cards.MessageFFFCard
@@ -71,6 +73,8 @@ fun MessageScreen(
     var showLogoutDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     val state = rememberPullToRefreshState()
+    val pickViewModel = hiltViewModel<CollectionPickViewModel>()
+    var collectTarget by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(prefs.isLogin) {
         if (prefs.isLogin && viewModel.fffList.isEmpty()) {
@@ -170,7 +174,17 @@ fun MessageScreen(
                         onDeleteNotice = { id ->
                             viewModel.deleteId = id
                             showDeleteDialog = true
-                        }
+                        },
+                        // 消息页里的帖子也能收藏（原来没传，点了只改本地状态、不发请求）
+                        onCollect = { feedId, want ->
+                            pickViewModel.quickFavorite(feedId, want) { needPick, _, msg ->
+                                if (needPick) collectTarget = feedId
+                                if (msg.isNotEmpty()) context.makeToast(msg)
+                            }
+                        },
+                        onCollectPick = { feedId ->
+                            collectTarget = feedId
+                        },
                     )
 
                     FooterCard(
@@ -244,6 +258,14 @@ fun MessageScreen(
     viewModel.toastText?.let {
         context.makeToast(it)
         viewModel.resetToastText()
+    }
+
+    collectTarget?.let { feedId ->
+        CollectionPickDialog(
+            targetId = feedId,
+            onDismiss = { collectTarget = null },
+            onCollected = { collectTarget = null },
+        )
     }
 
 }

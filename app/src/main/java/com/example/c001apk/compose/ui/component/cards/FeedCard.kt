@@ -52,6 +52,7 @@ import androidx.constraintlayout.compose.Dimension
 import com.example.c001apk.compose.constant.Constants.EMPTY_STRING
 import com.example.c001apk.compose.logic.model.HomeFeedResponse
 import com.example.c001apk.compose.ui.base.LikeStateSync
+import com.example.c001apk.compose.ui.base.CollectStateSync
 import com.example.c001apk.compose.ui.base.LikeType
 import com.example.c001apk.compose.ui.component.CoilLoader
 import com.example.c001apk.compose.ui.component.IconText
@@ -97,6 +98,10 @@ fun FeedCard(
     var favNumState by remember(data.id, data.favnum) {
         mutableStateOf(data.favnum.orEmpty())
     }
+    // 全局收藏同步缓存：详情页/用户主页/消息页收藏后返回，这里实时显示最新状态
+    val collectSync = CollectStateSync.get(data.id.orEmpty())
+    val effFav = collectSync?.collected ?: fav
+    val effFavNum = collectSync?.count ?: favNumState
     val horizontal = if (isFeedContent) 4.dp else 10.dp
     // val vertical = if (isFeedContent) 12.dp else 10.dp
     Column(
@@ -159,8 +164,8 @@ fun FeedCard(
             dateline = data.dateline ?: 0,
             replyNum = data.replynum.orEmpty(),
             likeNum = data.likenum.orEmpty(),
-            favNum = favNumState,
-            isFav = fav,
+            favNum = effFavNum,
+            isFav = effFav,
             feedId = data.id,
             onViewFeed = {
                 onViewFeed(data.id.orEmpty(), true)
@@ -174,14 +179,16 @@ fun FeedCard(
             },
             onCollect = {
                 if (isLogin) {
-                    val want = !fav
+                    val want = !effFav
                     fav = want
                     // 收藏数同步变化
                     favNumState = run {
-                        val n = favNumState.toIntOrNull()
+                        val n = effFavNum.toIntOrNull()
                         if (n != null) (n + if (want) 1 else -1).coerceAtLeast(0).toString()
-                        else favNumState
+                        else effFavNum
                     }
+                    // 写入全局同步缓存：详情页/其它列表页也能立刻看到
+                    CollectStateSync.update(data.id.orEmpty(), want, favNumState)
                     onCollect?.invoke(data.id.orEmpty(), want)
                 }
             },

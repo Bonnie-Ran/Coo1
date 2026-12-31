@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.c001apk.compose.logic.model.HomeFeedResponse
 import com.example.c001apk.compose.logic.repository.NetworkRepo
 import com.example.c001apk.compose.logic.state.LoadingState
+import com.example.c001apk.compose.ui.base.CollectStateSync
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -73,6 +74,8 @@ class CollectionPickViewModel @Inject constructor(
             networkRepo.addToCollection(data).collect { result ->
                 val response = result.getOrNull()
                 val ok = response != null && response.error != 1
+                // 成功后写入全局收藏同步缓存：详情页/列表页返回后图标与计数立刻同步
+                if (ok) CollectStateSync.update(targetId, true, null)
                 onResult(ok, response?.message ?: if (ok) "已收藏" else "收藏失败")
             }
         }
@@ -184,7 +187,7 @@ class CollectionPickViewModel @Inject constructor(
             if (!hintCollectionId.isNullOrEmpty()) {
                 val itemId = findItemId(hintCollectionId, targetId)
                 if (itemId != null) {
-                    removeItem(itemId, onResult)
+                    removeItem(itemId, targetId, onResult)
                     return@launch
                 }
             }
@@ -214,7 +217,7 @@ class CollectionPickViewModel @Inject constructor(
             if (itemId == null) {
                 withContext(Dispatchers.Main) { onResult(false, "没有找到该收藏，可能已在别处取消") }
             } else {
-                removeItem(itemId, onResult)
+                removeItem(itemId, targetId, onResult)
             }
         }
     }
@@ -241,10 +244,16 @@ class CollectionPickViewModel @Inject constructor(
     }
 
     /** 真正调用官方移除接口 */
-    private suspend fun removeItem(itemId: String, onResult: (Boolean, String) -> Unit) {
+    private suspend fun removeItem(
+        itemId: String,
+        targetId: String? = null,
+        onResult: (Boolean, String) -> Unit,
+    ) {
         networkRepo.removeFromCollection(hashMapOf("itemId" to itemId)).collect { r ->
             val resp = r.getOrNull()
             val ok = resp != null && resp.error != 1
+            // 成功后写入全局收藏同步缓存：详情页/列表页返回后图标立刻变未收藏
+            if (ok) CollectStateSync.update(targetId, false, null)
             withContext(Dispatchers.Main) {
                 onResult(ok, resp?.message ?: if (ok) "已取消收藏" else "取消失败")
             }
