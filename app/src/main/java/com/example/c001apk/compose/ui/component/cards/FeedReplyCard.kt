@@ -79,8 +79,9 @@ fun FeedReplyCard(
 
     val isFeedReply by lazy { data.fetchType == "feed_reply" }
     val isLikeReply by lazy { data.likeUserInfo != null }
-    val horizontal by lazy { if (isFeedReply) 4.dp else 10.dp }
     val vertical by lazy { if (isFeedReply) 12.dp else 10.dp }
+    // 卡片内边距：18dp 圆角白卡必须留够边距，否则内容会顶到圆角弧线上
+    val cardPadding by lazy { if (isFeedReply) 12.dp else 10.dp }
 
     // 读取全局点赞同步缓存：跨页面（详情/列表/回复）实时显示最新图标与计数
     val sync = LikeStateSync.get(data.id.orEmpty())
@@ -120,7 +121,7 @@ fun FeedReplyCard(
                     onCopyText(data.message)
                 }
             )
-            .padding(start = horizontal, bottom = vertical)
+            .padding(start = cardPadding, bottom = vertical)
     ) {
 
         val (avatar, username, expand, message, image, dateLine, reply, like, replyRows, likeReply, feed) = createRefs()
@@ -168,7 +169,7 @@ fun FeedReplyCard(
                 .padding(
                     start = if (!isLikeReply && data.feed == null) 10.dp else 0.dp,
                     top = if (!isLikeReply && data.feed == null) 5.dp else 10.dp,
-                    end = horizontal
+                    end = cardPadding
                 )
                 .constrainAs(message) {
                     start.linkTo(if (!isLikeReply && data.feed == null) avatar.end else parent.start)
@@ -288,7 +289,7 @@ fun FeedReplyCard(
                         .padding(
                             start = if (data.feed != null) 0.dp else 10.dp,
                             top = 10.dp,
-                            end = horizontal
+                            end = cardPadding
                         )
                         .clip(MaterialTheme.shapes.medium)
                         .constrainAs(image) {
@@ -392,7 +393,7 @@ fun FeedReplyCard(
 
             Ios26IconText(
                 modifier = Modifier
-                    .padding(top = 10.dp, end = horizontal)
+                    .padding(top = 10.dp, end = cardPadding)
                     .constrainAs(like) {
                         top.linkTo(
                             if (data.feed != null)
