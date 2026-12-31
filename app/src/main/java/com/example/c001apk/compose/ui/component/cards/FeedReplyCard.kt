@@ -219,8 +219,8 @@ fun FeedReplyCard(
             ConstraintLayout(
                 modifier = Modifier
                     .padding(top = 10.dp, end = 10.dp)
-                    .clip(MaterialTheme.shapes.medium)
-                    .background(MaterialTheme.colorScheme.surface)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     .constrainAs(likeReply) {
                         start.linkTo(parent.start)
                         top.linkTo(message.bottom)
@@ -308,8 +308,8 @@ fun FeedReplyCard(
                 ConstraintLayout(
                     modifier = Modifier
                         .padding(top = 10.dp, end = 10.dp)
-                        .clip(MaterialTheme.shapes.medium)
-                        .background(MaterialTheme.colorScheme.surface)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                         .constrainAs(feed) {
                             start.linkTo(parent.start)
                             top.linkTo(
@@ -495,8 +495,8 @@ fun FeedReplyCard(
                 ReplyRows(
                     modifier = Modifier
                         .padding(start = 10.dp, top = 10.dp, end = 16.dp)
-                        .clip(MaterialTheme.shapes.medium)
-                        .background(cardBg())
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                         .constrainAs(replyRows) {
                             // 挂在点赞按钮下方，留 8dp 间距，避免与回复/点赞按钮挤在同一水平带
                             top.linkTo(like.bottom, margin = 8.dp)

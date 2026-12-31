@@ -2,6 +2,7 @@ package com.example.c001apk.compose.ui.notification
 
 import androidx.lifecycle.viewModelScope
 import com.example.c001apk.compose.constant.Constants.EMPTY_STRING
+import com.example.c001apk.compose.logic.model.HomeFeedResponse
 import com.example.c001apk.compose.logic.repository.BlackListRepo
 import com.example.c001apk.compose.logic.repository.NetworkRepo
 import com.example.c001apk.compose.logic.state.LoadingState
@@ -34,6 +35,37 @@ class NoticeViewModel @AssistedInject constructor(
     }
 
     override suspend fun customFetchData() = networkRepo.getMessage(url, page, lastItem)
+
+    /** 仅保留酷安小秘书(type=notify_xms)的通知；其余类型在 SYSTEM 页过滤掉 */
+    override fun handleResponse(response: List<HomeFeedResponse.Data>): List<HomeFeedResponse.Data>? {
+        if (url != URL_SYSTEM) return null
+        val filtered = response.filter { it.type == TYPE_XMS }
+        // 本页无小秘书通知：如果服务端已经返回不满一页(通常 8 条)，
+        // 说明已经到底，置 isEnd 阻止 BaseViewModel 继续递归翻页
+        if (filtered.isEmpty() && response.size < PAGE_SIZE) isEnd = true
+        return filtered
+    }
+
+    override fun handleLoadMore(response: List<HomeFeedResponse.Data>): List<HomeFeedResponse.Data>? {
+        if (url != URL_SYSTEM) return null
+        return response.filter { it.type == TYPE_XMS }
+    }
+
+    /**
+     * SYSTEM 页（酷安小秘书）需要在客户端过滤 type=notify_xms。
+     * BaseViewModel 在 response 为空时会递归 loadMore() 无限翻页，
+     * 这里加保护：已到底就不再翻。
+     */
+    override fun loadMore() {
+        if (url == URL_SYSTEM && isEnd) return
+        super.loadMore()
+    }
+
+    companion object {
+        const val URL_SYSTEM = "/v6/notification/list"
+        const val TYPE_XMS = "notify_xms"
+        private const val PAGE_SIZE = 8
+    }
 
     var isTop = 0
     lateinit var ukey: String
