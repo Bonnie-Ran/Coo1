@@ -65,6 +65,7 @@ import com.example.c001apk.compose.ui.ffflist.FFFListType
 import com.example.c001apk.compose.ui.history.HistoryScreen
 import com.example.c001apk.compose.ui.history.HistoryType
 import com.example.c001apk.compose.ui.notification.NoticeScreen
+import com.example.c001apk.compose.ui.notification.NoticeType
 import com.example.c001apk.compose.ui.others.CopyTextScreen
 import com.example.c001apk.compose.ui.search.SearchResultScreen
 import com.example.c001apk.compose.ui.search.SearchScreen
@@ -820,6 +821,14 @@ fun NavHostController.navigateToFeed(id: String, isViewReply: Boolean = false) {
 }
 
 fun NavHostController.navigateToUser(uid: String) {
+    // 酷安小秘书(uid=10086) 不是普通用户主页：服务端 /v6/user/space?uid=10086
+    // 直接返回 status=-10001 + message=https://m.coolapk.com/mp/user/xms，
+    // 该网页已下线(400)，会变成一条莫名奇妙的报错提示。
+    // 按官方客户端做法，改为进入「酷安小秘书」通知列表(/v6/notification/list)。
+    if (uid == "10086") {
+        navigateToNotice(NoticeType.SYSTEM.name)
+        return
+    }
     navigate("${Router.USER.name}/$uid")
 }
 
