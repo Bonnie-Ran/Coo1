@@ -22,6 +22,7 @@ import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -286,6 +287,18 @@ fun LazyListState.isScrollingUp(): Boolean {
             }.also {
                 previousIndex = firstVisibleItemIndex
                 previousScrollOffset = firstVisibleItemScrollOffset
+            }
+        }
+    }.value
+}
+
+@Composable
+fun ScrollState.isScrollingUp(): Boolean {
+    var previousScrollOffset by remember(this) { mutableIntStateOf(value) }
+    return remember(this) {
+        derivedStateOf {
+            (previousScrollOffset >= value).also {
+                previousScrollOffset = value
             }
         }
     }.value

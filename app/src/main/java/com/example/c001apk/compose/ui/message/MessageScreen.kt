@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +45,7 @@ import com.example.c001apk.compose.ui.component.cards.iconList
 import com.example.c001apk.compose.ui.component.cards.titleList
 import com.example.c001apk.compose.ui.notification.NoticeType
 import com.example.c001apk.compose.util.ReportType
+import com.example.c001apk.compose.util.isScrollingUp
 import com.example.c001apk.compose.util.makeToast
 
 /**
@@ -61,6 +63,7 @@ fun MessageScreen(
     onReport: (String, ReportType) -> Unit,
     onViewNotice: (String) -> Unit,
     onViewHistory: (String) -> Unit,
+    isScrollingUp: ((Boolean) -> Unit)? = null,
 ) {
 
     val context = LocalContext.current
@@ -73,8 +76,11 @@ fun MessageScreen(
     var showLogoutDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     val state = rememberPullToRefreshState()
+    val lazyListState = rememberLazyListState()
     val pickViewModel = hiltViewModel<CollectionPickViewModel>()
     var collectTarget by remember { mutableStateOf<String?>(null) }
+
+    isScrollingUp?.invoke(lazyListState.isScrollingUp())
 
     LaunchedEffect(prefs.isLogin) {
         if (prefs.isLogin && viewModel.fffList.isEmpty()) {
@@ -126,6 +132,7 @@ fun MessageScreen(
             ) {
                 LazyColumn(
                     Modifier.fillMaxSize(),
+                    state = lazyListState,
                     contentPadding = PaddingValues(top = 10.dp, bottom = 120.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {

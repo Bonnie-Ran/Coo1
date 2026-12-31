@@ -102,6 +102,8 @@ fun HomeScreen(
     refreshState: Boolean,
     resetRefreshState: () -> Unit,
     onRefresh: () -> Unit,
+    isScrollingUp: Boolean,
+    onScrollingUpChange: (Boolean) -> Unit,
     onSearch: () -> Unit,
     onViewUser: (String) -> Unit,
     onViewFeed: (String, Boolean) -> Unit,
@@ -131,7 +133,6 @@ fun HomeScreen(
         initialPage = feedPageIndex,
         pageCount = { tabList.size }
     )
-    var isScrollingUp by remember { mutableStateOf(false) }
 
     // 弹窗里实时增减栏目后，当前页可能越界，需要收回到最后一页
     LaunchedEffect(tabList.size) {
@@ -239,7 +240,7 @@ fun HomeScreen(
                             onCopyText = onCopyText,
                             onReport = onReport,
                             isScrollingUp = {
-                                isScrollingUp = it
+                                onScrollingUpChange(it)
                             }
                         )
 
@@ -247,6 +248,7 @@ fun HomeScreen(
                         refreshState = refreshState,
                         resetRefreshState = resetRefreshState,
                         onViewApp = onViewApp,
+                        isScrollingUp = onScrollingUpChange,
                     )
 
                     TabType.TOPIC, TabType.PRODUCT -> HomeTopicScreen(
@@ -254,7 +256,8 @@ fun HomeScreen(
                         onViewUser = onViewUser,
                         onViewFeed = onViewFeed,
                         onOpenLink = onOpenLink,
-                        onCopyText = onCopyText
+                        onCopyText = onCopyText,
+                        isScrollingUp = onScrollingUpChange,
                     )
                 }
 

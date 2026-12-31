@@ -111,6 +111,7 @@ import com.example.c001apk.compose.util.CacheDataManager.clearAllCache
 import com.example.c001apk.compose.util.CacheDataManager.getTotalCacheSize
 import com.example.c001apk.compose.util.FontManager
 import com.example.c001apk.compose.util.TokenDeviceUtils.encode
+import com.example.c001apk.compose.util.isScrollingUp
 import com.example.c001apk.compose.util.Utils.randomMacAddress
 import com.example.c001apk.compose.util.makeToast
 import com.example.c001apk.compose.util.openInBrowser
@@ -184,12 +185,15 @@ fun SettingsScreen(
     onParamsClick: () -> Unit,
     onAboutClick: () -> Unit,
     onViewBlackList: (String) -> Unit,
+    isScrollingUp: ((Boolean) -> Unit)? = null,
 ) {
 
     val prefs = LocalUserPreferences.current
     val rememberScrollState = rememberScrollState()
     val layoutDirection = LocalLayoutDirection.current
     val context = LocalContext.current
+
+    isScrollingUp?.invoke(rememberScrollState.isScrollingUp())
 
     // 本地字体选择（全局应用）
     var fontName by remember { mutableStateOf(FontManager.getFontName(context)) }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,6 +56,13 @@ fun MainScreen(
     val savableStateHolder = rememberSaveableStateHolder()
     var refreshState by remember { mutableStateOf(false) }
 
+    // 滚动方向（true = 向上/在顶部）：驱动底栏隐藏与 FAB 出现。
+    // 状态放在 MainScreen，三个 tab 的列表都能上报；切 tab 时复位为可见。
+    var isScrollingUp by remember { mutableStateOf(true) }
+    LaunchedEffect(selectIndex) {
+        isScrollingUp = true
+    }
+
     // 页面内容的液态玻璃 backdrop：底栏 drawBackdrop 引用它，从而模糊背后内容
     val pageBackdrop = rememberLayerBackdrop()
 
@@ -76,6 +84,8 @@ fun MainScreen(
                             resetRefreshState = {
                                 refreshState = false
                             },
+                            isScrollingUp = isScrollingUp,
+                            onScrollingUpChange = { isScrollingUp = it },
                             onViewUser = onViewUser,
                             onViewFeed = onViewFeed,
                             onSearch = onSearch,
@@ -95,12 +105,14 @@ fun MainScreen(
                             onReport = onReport,
                             onViewNotice = onViewNotice,
                             onViewHistory = onViewHistory,
+                            isScrollingUp = { isScrollingUp = it },
                         )
 
                         2 -> SettingsScreen(
                             onParamsClick = onParamsClick,
                             onAboutClick = onAboutClick,
                             onViewBlackList = onViewBlackList,
+                            isScrollingUp = { isScrollingUp = it },
                         )
                     }
                 }
@@ -115,6 +127,7 @@ fun MainScreen(
             selectedIndex = selectIndex,
             badge = badge,
             backdrop = pageBackdrop,
+            visible = isScrollingUp,
             onSelected = { index ->
                 if (selectIndex == 0 && index == 0) {
                     refreshState = true

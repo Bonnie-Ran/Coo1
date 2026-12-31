@@ -2,8 +2,10 @@ package com.example.c001apk.compose.ui.main
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseOut
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.MutatorMutex
 import androidx.compose.foundation.background
@@ -99,13 +101,27 @@ fun LiquidGlassBottomBarCompose(
     badge: Int,
     backdrop: Backdrop,
     onSelected: (Int) -> Unit,
+    visible: Boolean = true,
 ) {
     val tabsCount = screens.size.coerceAtLeast(1)
     val navBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val density = LocalDensity.current
+
+    // 滚动隐藏：内容下滑 → 整条胶囊滑出屏幕（64 底栏 + 10 底部边距 + 手势栏 inset）
+    val hiddenOffsetY = with(density) { 74.dp.toPx() + navBarInset.toPx() }
+    val barOffsetY by animateFloatAsState(
+        targetValue = if (visible) 0f else hiddenOffsetY,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMediumLow,
+        ),
+        label = "barOffsetY",
+    )
 
     Box(
         modifier = Modifier
             .fillMaxSize()
+            .graphicsLayer { translationY = barOffsetY }
             .padding(bottom = navBarInset),
         contentAlignment = Alignment.BottomCenter,
     ) {
