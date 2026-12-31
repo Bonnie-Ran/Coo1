@@ -42,7 +42,7 @@ import com.example.c001apk.compose.util.makeToast
  */
 
 enum class NoticeType {
-    AT, COMMENT, LIKE, FOLLOW, MESSAGE, SYSTEM
+    AT, COMMENT, LIKE, FOLLOW, MESSAGE
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -67,7 +67,6 @@ fun NoticeScreen(
                     NoticeType.LIKE.name -> "/v6/notification/feedLikeList"
                     NoticeType.FOLLOW.name -> "/v6/notification/contactsFollowList"
                     NoticeType.MESSAGE.name -> "/v6/message/list"
-                    NoticeType.SYSTEM.name -> "/v6/notification/list"
                     else -> throw IllegalArgumentException("invalid type: $type")
                 }
             )
@@ -99,7 +98,6 @@ fun NoticeScreen(
                             NoticeType.LIKE.name -> "我收到的赞"
                             NoticeType.FOLLOW.name -> "好友关注"
                             NoticeType.MESSAGE.name -> "私信"
-                            NoticeType.SYSTEM.name -> "酷安小秘书"
                             else -> throw IllegalArgumentException("invalid type: $type")
                         },
                         maxLines = 1,
