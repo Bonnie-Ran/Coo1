@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.toArgb
@@ -47,7 +48,6 @@ import com.example.c001apk.compose.ui.component.CoilLoader
 import com.example.c001apk.compose.ui.component.Ios26IconText
 import com.example.c001apk.compose.ui.component.LinkText
 import com.example.c001apk.compose.ui.component.NineImageView
-import com.example.c001apk.compose.ui.theme.cardBg
 import com.example.c001apk.compose.util.CookieUtil
 import com.example.c001apk.compose.util.CookieUtil.isLogin
 import com.example.c001apk.compose.util.DateUtils.fromToday
@@ -91,16 +91,12 @@ fun FeedReplyCard(
         modifier = modifier
             .padding(
                 horizontal = if (isFeedReply) 12.dp else 10.dp,
-                vertical = if (isFeedReply) 4.dp else 0.dp
+                vertical = 5.dp
             )
             .fillMaxWidth()
-            .clip(if (isFeedReply) RoundedCornerShape(18.dp) else MaterialTheme.shapes.medium)
-            .background(
-                if ((isTotalReply && !isTopReply) || !isFeedReply)
-                    cardBg()
-                else
-                    MaterialTheme.colorScheme.surface
-            )
+            .shadow(1.dp, RoundedCornerShape(18.dp), clip = false)
+            .clip(RoundedCornerShape(18.dp))
+            .background(MaterialTheme.colorScheme.surface)
             .combinedClickable(
                 onClick = {
                     if (isLikeReply) {
@@ -219,8 +215,8 @@ fun FeedReplyCard(
             ConstraintLayout(
                 modifier = Modifier
                     .padding(top = 10.dp, end = 10.dp)
-                    .clip(MaterialTheme.shapes.medium)
-                    .background(MaterialTheme.colorScheme.surface)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     .constrainAs(likeReply) {
                         start.linkTo(parent.start)
                         top.linkTo(message.bottom)
@@ -308,8 +304,8 @@ fun FeedReplyCard(
                 ConstraintLayout(
                     modifier = Modifier
                         .padding(top = 10.dp, end = 10.dp)
-                        .clip(MaterialTheme.shapes.medium)
-                        .background(MaterialTheme.colorScheme.surface)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                         .constrainAs(feed) {
                             start.linkTo(parent.start)
                             top.linkTo(
@@ -495,8 +491,8 @@ fun FeedReplyCard(
                 ReplyRows(
                     modifier = Modifier
                         .padding(start = 10.dp, top = 10.dp, end = 16.dp)
-                        .clip(MaterialTheme.shapes.medium)
-                        .background(cardBg())
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                         .constrainAs(replyRows) {
                             top.linkTo(dateLine.bottom)
                             start.linkTo(avatar.end)

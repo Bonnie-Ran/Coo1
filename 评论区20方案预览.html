@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>帖子评论区 · 20 种方案预览</title>
+<style>
+  :root{
+    --bg:#f2f2f7; --card:#fff; --card2:#f7f7fa;
+    --label:#000; --label2:rgba(60,60,67,.62); --label3:rgba(60,60,67,.32);
+    --sep:rgba(60,60,67,.12);
+    --blue:#0a84ff; --green:#34c759; --purple:#bf5af2;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#000; --card:#1c1c1e; --card2:#2c2c2e;
+      --label:#fff; --label2:rgba(235,235,245,.6); --label3:rgba(235,235,245,.3);
+      --sep:rgba(84,84,88,.42);
+      --blue:#0a84ff; --green:#30d158; --purple:#da8fff;
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;padding:0 0 60px;background:var(--bg);color:var(--label);
+    font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;
+  }
+  header{
+    position:sticky;top:0;z-index:9;padding:14px 20px 12px;
+    background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border-bottom:.5px solid var(--sep);
+  }
+  header h1{margin:0;font-size:17px;font-weight:600;letter-spacing:-.2px}
+  header p{margin:3px 0 0;font-size:12.5px;color:var(--label2)}
+  .wrap{max-width:520px;margin:0 auto;padding:0 14px}
+  .sec{margin-top:26px}
+  .sec-title{display:flex;align-items:baseline;gap:8px;margin:0 4px 10px}
+  .sec-title b{font-size:15px;font-weight:600}
+  .sec-title span{font-size:12px;color:var(--label2)}
+  .phone{border-radius:18px;padding:2px 0}
+
+  /* ---------- 通用评论结构 ---------- */
+  .cm{display:flex;gap:10px;padding:12px 4px}
+  .av{
+    width:34px;height:34px;border-radius:50%;flex:none;
+    background:linear-gradient(160deg,#5ac8fa,#0a84ff);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:600;
+  }
+  .av.g{background:linear-gradient(160deg,#5ee07a,#34c759)}
+  .bd{flex:1;min-width:0}
+  .hd{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+  .nm{font-size:13.5px;font-weight:600;color:var(--label)}
+  .tag{
+    font-size:10px;padding:1px 5px;border-radius:5px;font-weight:600;
+    background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue);
+  }
+  .tm{font-size:11.5px;color:var(--label3)}
+  .tx{font-size:14.5px;line-height:1.5;color:var(--label)}
+  .act{display:flex;gap:14px;margin-top:8px;font-size:12px;color:var(--label2)}
+  .act span{display:inline-flex;align-items:center;gap:3px}
+  .act .on{color:var(--blue)}
+  .i{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.9;
+     stroke-linecap:round;stroke-linejoin:round}
+  .sub{
+    margin-top:9px;padding:9px 11px;border-radius:12px;
+    background:var(--card2);font-size:13px;line-height:1.5;
+  }
+  .sub .nm{font-size:12.5px}
+  .sub .more{margin-top:5px;font-size:12px;color:var(--blue)}
+
+  /* ========== 1 现状（层次混） ========== */
+  .s1 .cm{background:var(--card);border-radius:14px;margin:6px 0;padding:12px}
+  .s1 .sub{background:var(--bg);border-radius:10px}
+
+  /* ========== 2 极简分割线 ========== */
+  .s2 .cm{padding:13px 2px;border-bottom:.5px solid var(--sep)}
+  .s2 .cm:last-child{border-bottom:none}
+  .s2 .sub{background:transparent;padding:6px 0 0 11px;border-left:2px solid var(--sep);border-radius:0}
+
+  /* ========== 3 独立圆角白卡 ========== */
+  .s3 .cm{background:var(--card);border-radius:18px;margin-bottom:9px;padding:13px;
+    box-shadow:0 1px 2px rgba(0,0,0,.05)}
+
+  /* ========== 4 无头像流式（论坛风） ========== */
+  .s4 .av{display:none}
+  .s4 .cm{display:block;padding:13px 2px;border-bottom:.5px solid var(--sep)}
+  .s4 .hd{display:inline;margin:0}
+  .s4 .nm::after{content:"："}
+  .s4 .tx{display:inline}
+  .s4 .tm{display:inline;margin-left:7px}
+
+  /* ========== 5 头像 + 名字内联正文（知乎风） ========== */
+  .s5 .av{width:30px;height:30px;font-size:12px}
+  .s5 .hd{display:inline}
+  .s5 .nm::after{content:"："}
+  .s5 .tx{display:inline}
+  .s5 .tm{display:inline;margin-left:7px}
+  .s5 .cm{padding:13px 2px;border-bottom:.5px solid var(--sep)}
+
+  /* ========== 6 头像放大 + 时间右置（Twitter 风） ========== */
+  .s6 .av{width:40px;height:40px}
+  .s6 .tm{margin-left:auto}
+  .s6 .cm{padding:13px 2px;border-bottom:.5px solid var(--sep)}
+
+  /* ========== 7 右对齐镜像 ========== */
+  .s7 .cm{flex-direction:row-reverse}
+  .s7 .hd{flex-direction:row-reverse}
+  .s7 .tx{text-align:right}
+  .s7 .act{justify-content:flex-end}
+  .s7 .sub{text-align:right}
+  .s7 .cm{border-bottom:.5px solid var(--sep)}
+
+  /* ========== 8 正文气泡（聊天风） ========== */
+  .s8 .tx{display:inline-block;background:var(--card);border-radius:16px;padding:9px 13px}
+  .s8 .cm{padding:13px 2px}
+
+  /* ========== 9 左侧强调竖线 ========== */
+  .s9 .bd{border-left:2.5px solid color-mix(in srgb,var(--blue) 38%,transparent);
+    padding-left:11px;margin-left:-3px}
+
+  /* ========== 10 稀疏留白列表 ========== */
+  .s10 .cm{padding:20px 4px}
+  .s10 .sub{background:transparent;border-radius:0;padding:7px 0 0 11px;
+    border-left:2px solid var(--sep)}
+
+  /* ========== 11 右侧竖排操作列 ========== */
+  .s11 .cm{position:relative;padding-right:46px;border-bottom:.5px solid var(--sep)}
+  .s11 .act{position:absolute;right:2px;top:13px;flex-direction:column;
+    gap:11px;align-items:center;margin:0}
+
+  /* ========== 12 顶部渐变条卡片 ========== */
+  .s12 .cm{background:var(--card);border-radius:14px;padding:13px;
+    margin-bottom:9px;position:relative;overflow:hidden}
+  .s12 .cm::before{content:"";position:absolute;left:0;top:0;width:100%;height:3px;
+    background:linear-gradient(90deg,var(--blue),var(--purple))}
+
+  /* ========== 13 楼层号（无头像） ========== */
+  .s13{counter-reset:floor}
+  .s13 .av{display:none}
+  .s13 .cm{counter-increment:floor;padding:13px 2px;border-bottom:.5px solid var(--sep)}
+  .s13 .cm::before{content:"#" counter(floor);flex:none;width:30px;
+    font-size:12px;color:var(--label3);padding-top:3px}
+
+  /* ========== 14 内容药丸卡片 ========== */
+  .s14 .bd{background:var(--card);border-radius:20px;padding:11px 14px}
+  .s14 .cm{padding:8px 2px}
+
+  /* ========== 15 紧凑单行头部 ========== */
+  .s15 .cm{padding:10px 2px}
+  .s15 .hd{margin-bottom:2px}
+  .s15 .tx{font-size:14px}
+  .s15 .act{margin-top:6px}
+
+  /* ========== 16 头像描边环 ========== */
+  .s16 .av{box-shadow:0 0 0 2px var(--bg),
+    0 0 0 3.5px color-mix(in srgb,var(--blue) 55%,transparent)}
+
+  /* ========== 17 内容优先（正文加大） ========== */
+  .s17 .bd{display:flex;flex-direction:column}
+  .s17 .tx{order:1;font-size:15.5px;font-weight:500;line-height:1.55}
+  .s17 .hd{order:2;margin:8px 0 0}
+  .s17 .act{order:3}
+  .s17 .sub{order:4}
+
+  /* ========== 18 液态玻璃卡 ========== */
+  .s18 .cm{
+    background:color-mix(in srgb,var(--card) 62%,transparent);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    border:.5px solid color-mix(in srgb,var(--label) 8%,transparent);
+    border-radius:18px;padding:13px;margin-bottom:9px;
+  }
+  .s18 .sub{background:color-mix(in srgb,var(--label) 5%,transparent)}
+
+  /* ========== 19 单卡片流（分隔线分组） ========== */
+  .s19{background:var(--card);border-radius:18px;padding:0 13px}
+  .s19 .cm{padding:13px 0;border-bottom:.5px solid var(--sep)}
+  .s19 .cm:last-child{border-bottom:none}
+  .s19 .sub{background:var(--card2)}
+
+  /* ========== 20 线程树（缩进连线） ========== */
+  .s20 .cm{position:relative;border-bottom:.5px solid var(--sep)}
+  .s20 .sub{position:relative;background:transparent;padding:5px 0 0 17px;border-radius:0}
+  .s20 .sub::before{content:"";position:absolute;left:5px;top:0;bottom:9px;
+    width:1.5px;background:var(--sep)}
+
+  footer{max-width:520px;margin:34px auto 0;padding:0 20px;
+    font-size:12px;color:var(--label3);text-align:center}
+</style>
+</head>
+<body>
+
+<svg style="display:none" aria-hidden="true">
+  <symbol id="ic-r" viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-11.3 7.3L4 20l.9-5A8 8 0 1121 12z"/></symbol>
+  <symbol id="ic-l" viewBox="0 0 24 24"><path d="M7 21V10l4-7 1 1v5h6a2 2 0 012 2.3l-1.4 8A2 2 0 0117 21H7z"/></symbol>
+</svg>
+
+<header>
+  <h1>帖子评论区 · 20 种方案</h1>
+  <p>同一组评论数据在不同排版下的效果 — 每方案展示 1 条主评论 + 1 条带二级回复的评论</p>
+</header>
+
+<div class="wrap">
+
+<!-- 1 -->
+<section class="sec">
+  <div class="sec-title"><b>方案 1</b><span>现状：卡片 + 嵌套卡片 + 胶囊按钮（层次最混）</span></div>
+  <div class="phone s1">
+    <div class="cm"><div class="av">N</div><div class="bd"><div class="hd"><span class="nm">Nicolae</span><span class="tm">3小时前</span></div><div class="tx">这个版本流畅多了，就是收藏有点问题，希望能修一下</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>12</span><span class="on"><svg class="i"><use href="#ic-l"/></svg>34</span></div></div></div>
+    <div class="cm"><div class="av g">明</div><div class="bd"><div class="hd"><span class="nm">小明明</span><span class="tag">楼主</span><span class="tm">2小时前</span></div><div class="tx">已经修了，下个版本推给你</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>5</span><span><svg class="i"><use href="#ic-l"/></svg>8</span></div><div class="sub"><div><span class="nm">Nicolae</span>：速度真快，等着更新</div><div class="more">查看全部 5 条回复 ›</div></div></div></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="sec">
+  <div class="sec-title"><b>方案 2</b><span>极简分割线：去卡片，靠细线分组，二级回复用左竖线</span></div>
+  <div class="phone s2">
+    <div class="cm"><div class="av">N</div><div class="bd"><div class="hd"><span class="nm">Nicolae</span><span class="tm">3小时前</span></div><div class="tx">这个版本流畅多了，就是收藏有点问题，希望能修一下</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>12</span><span class="on"><svg class="i"><use href="#ic-l"/></svg>34</span></div></div></div>
+    <div class="cm"><div class="av g">明</div><div class="bd"><div class="hd"><span class="nm">小明明</span><span class="tag">楼主</span><span class="tm">2小时前</span></div><div class="tx">已经修了，下个版本推给你</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>5</span><span><svg class="i"><use href="#ic-l"/></svg>8</span></div><div class="sub"><div><span class="nm">Nicolae</span>：速度真快，等着更新</div><div class="more">查看全部 5 条回复 ›</div></div></div></div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="sec">
+  <div class="sec-title"><b>方案 3</b><span>独立圆角白卡：每条评论一张卡，卡片间留缝</span></div>
+  <div class="phone s3">
+    <div class="cm"><div class="av">N</div><div class="bd"><div class="hd"><span class="nm">Nicolae</span><span class="tm">3小时前</span></div><div class="tx">这个版本流畅多了，就是收藏有点问题，希望能修一下</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>12</span><span class="on"><svg class="i"><use href="#ic-l"/></svg>34</span></div></div></div>
+    <div class="cm"><div class="av g">明</div><div class="bd"><div class="hd"><span class="nm">小明明</span><span class="tag">楼主</span><span class="tm">2小时前</span></div><div class="tx">已经修了，下个版本推给你</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>5</span><span><svg class="i"><use href="#ic-l"/></svg>8</span></div><div class="sub"><div><span class="nm">Nicolae</span>：速度真快，等着更新</div><div class="more">查看全部 5 条回复 ›</div></div></div></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="sec">
+  <div class="sec-title"><b>方案 4</b><span>无头像流式：名字内联进正文，最省空间（论坛风）</span></div>
+  <div class="phone s4">
+    <div class="cm"><div class="av">N</div><div class="bd"><div class="hd"><span class="nm">Nicolae</span></div><div class="tx">这个版本流畅多了，就是收藏有点问题，希望能修一下</div><span class="tm">3小时前</span><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>12</span><span class="on"><svg class="i"><use href="#ic-l"/></svg>34</span></div></div></div>
+    <div class="cm"><div class="av g">明</div><div class="bd"><div class="hd"><span class="nm">小明明</span></div><div class="tx">已经修了，下个版本推给你</div><span class="tm">2小时前</span><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>5</span><span><svg class="i"><use href="#ic-l"/></svg>8</span></div><div class="sub"><div><span class="nm">Nicolae</span>：速度真快，等着更新</div><div class="more">查看全部 5 条回复 ›</div></div></div></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="sec">
+  <div class="sec-title"><b>方案 5</b><span>头像 + 名字内联正文（知乎风，比方案 4 保留头像）</span></div>
+  <div class="phone s5">
+    <div class="cm"><div class="av">N</div><div class="bd"><div class="hd"><span class="nm">Nicolae</span></div><div class="tx">这个版本流畅多了，就是收藏有点问题，希望能修一下</div><span class="tm">3小时前</span><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>12</span><span class="on"><svg class="i"><use href="#ic-l"/></svg>34</span></div></div></div>
+    <div class="cm"><div class="av g">明</div><div class="bd"><div class="hd"><span class="nm">小明明</span></div><div class="tx">已经修了，下个版本推给你</div><span class="tm">2小时前</span><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>5</span><span><svg class="i"><use href="#ic-l"/></svg>8</span></div><div class="sub"><div><span class="nm">Nicolae</span>：速度真快，等着更新</div><div class="more">查看全部 5 条回复 ›</div></div></div></div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="sec">
+  <div class="sec-title"><b>方案 6</b><span>头像放大 + 时间右置（Twitter 风）</span></div>
+  <div class="phone s6">
+    <div class="cm"><div class="av">N</div><div class="bd"><div class="hd"><span class="nm">Nicolae</span><span class="tm">3小时前</span></div><div class="tx">这个版本流畅多了，就是收藏有点问题，希望能修一下</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>12</span><span class="on"><svg class="i"><use href="#ic-l"/></svg>34</span></div></div></div>
+    <div class="cm"><div class="av g">明</div><div class="bd"><div class="hd"><span class="nm">小明明</span><span class="tag">楼主</span><span class="tm">2小时前</span></div><div class="tx">已经修了，下个版本推给你</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>5</span><span><svg class="i"><use href="#ic-l"/></svg>8</span></div><div class="sub"><div><span class="nm">Nicolae</span>：速度真快，等着更新</div><div class="more">查看全部 5 条回复 ›</div></div></div></div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="sec">
+  <div class="sec-title"><b>方案 7</b><span>右对齐镜像：头像在右，文字右对齐</span></div>
+  <div class="phone s7">
+    <div class="cm"><div class="av">N</div><div class="bd"><div class="hd"><span class="nm">Nicolae</span><span class="tm">3小时前</span></div><div class="tx">这个版本流畅多了，就是收藏有点问题，希望能修一下</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>12</span><span class="on"><svg class="i"><use href="#ic-l"/></svg>34</span></div></div></div>
+    <div class="cm"><div class="av g">明</div><div class="bd"><div class="hd"><span class="nm">小明明</span><span class="tag">楼主</span><span class="tm">2小时前</span></div><div class="tx">已经修了，下个版本推给你</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>5</span><span><svg class="i"><use href="#ic-l"/></svg>8</span></div><div class="sub"><div><span class="nm">Nicolae</span>：速度真快，等着更新</div><div class="more">查看全部 5 条回复 ›</div></div></div></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="sec">
+  <div class="sec-title"><b>方案 8</b><span>正文气泡：文字包进圆角气泡（聊天风）</span></div>
+  <div class="phone s8">
+    <div class="cm"><div class="av">N</div><div class="bd"><div class="hd"><span class="nm">Nicolae</span><span class="tm">3小时前</span></div><div class="tx">这个版本流畅多了，就是收藏有点问题，希望能修一下</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>12</span><span class="on"><svg class="i"><use href="#ic-l"/></svg>34</span></div></div></div>
+    <div class="cm"><div class="av g">明</div><div class="bd"><div class="hd"><span class="nm">小明明</span><span class="tag">楼主</span><span class="tm">2小时前</span></div><div class="tx">已经修了，下个版本推给你</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>5</span><span><svg class="i"><use href="#ic-l"/></svg>8</span></div><div class="sub"><div><span class="nm">Nicolae</span>：速度真快，等着更新</div><div class="more">查看全部 5 条回复 ›</div></div></div></div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="sec">
+  <div class="sec-title"><b>方案 9</b><span>左侧强调竖线：每条评论左边一条主题色竖线</span></div>
+  <div class="phone s9">
+    <div class="cm"><div class="av">N</div><div class="bd"><div class="hd"><span class="nm">Nicolae</span><span class="tm">3小时前</span></div><div class="tx">这个版本流畅多了，就是收藏有点问题，希望能修一下</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>12</span><span class="on"><svg class="i"><use href="#ic-l"/></svg>34</span></div></div></div>
+    <div class="cm"><div class="av g">明</div><div class="bd"><div class="hd"><span class="nm">小明明</span><span class="tag">楼主</span><span class="tm">2小时前</span></div><div class="tx">已经修了，下个版本推给你</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>5</span><span><svg class="i"><use href="#ic-l"/></svg>8</span></div><div class="sub"><div><span class="nm">Nicolae</span>：速度真快，等着更新</div><div class="more">查看全部 5 条回复 ›</div></div></div></div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="sec">
+  <div class="sec-title"><b>方案 10</b><span>稀疏留白列表：去掉所有底色，用行距分组</span></div>
+  <div class="phone s10">
+    <div class="cm"><div class="av">N</div><div class="bd"><div class="hd"><span class="nm">Nicolae</span><span class="tm">3小时前</span></div><div class="tx">这个版本流畅多了，就是收藏有点问题，希望能修一下</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>12</span><span class="on"><svg class="i"><use href="#ic-l"/></svg>34</span></div></div></div>
+    <div class="cm"><div class="av g">明</div><div class="bd"><div class="hd"><span class="nm">小明明</span><span class="tag">楼主</span><span class="tm">2小时前</span></div><div class="tx">已经修了，下个版本推给你</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>5</span><span><svg class="i"><use href="#ic-l"/></svg>8</span></div><div class="sub"><div><span class="nm">Nicolae</span>：速度真快，等着更新</div><div class="more">查看全部 5 条回复 ›</div></div></div></div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="sec">
+  <div class="sec-title"><b>方案 11</b><span>右侧竖排操作列：回复/点赞竖排到最右（省横向空间）</span></div>
+  <div class="phone s11">
+    <div class="cm"><div class="av">N</div><div class="bd"><div class="hd"><span class="nm">Nicolae</span><span class="tm">3小时前</span></div><div class="tx">这个版本流畅多了，就是收藏有点问题，希望能修一下</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>12</span><span class="on"><svg class="i"><use href="#ic-l"/></svg>34</span></div></div></div>
+    <div class="cm"><div class="av g">明</div><div class="bd"><div class="hd"><span class="nm">小明明</span><span class="tag">楼主</span><span class="tm">2小时前</span></div><div class="tx">已经修了，下个版本推给你</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>5</span><span><svg class="i"><use href="#ic-l"/></svg>8</span></div><div class="sub"><div><span class="nm">Nicolae</span>：速度真快，等着更新</div><div class="more">查看全部 5 条回复 ›</div></div></div></div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="sec">
+  <div class="sec-title"><b>方案 12</b><span>顶部渐变条卡片：卡片顶部一条主题渐变</span></div>
+  <div class="phone s12">
+    <div class="cm"><div class="av">N</div><div class="bd"><div class="hd"><span class="nm">Nicolae</span><span class="tm">3小时前</span></div><div class="tx">这个版本流畅多了，就是收藏有点问题，希望能修一下</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>12</span><span class="on"><svg class="i"><use href="#ic-l"/></svg>34</span></div></div></div>
+    <div class="cm"><div class="av g">明</div><div class="bd"><div class="hd"><span class="nm">小明明</span><span class="tag">楼主</span><span class="tm">2小时前</span></div><div class="tx">已经修了，下个版本推给你</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>5</span><span><svg class="i"><use href="#ic-l"/></svg>8</span></div><div class="sub"><div><span class="nm">Nicolae</span>：速度真快，等着更新</div><div class="more">查看全部 5 条回复 ›</div></div></div></div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="sec">
+  <div class="sec-title"><b>方案 13</b><span>楼层号：去掉头像，左边用 #1 #2 编号（贴吧风）</span></div>
+  <div class="phone s13">
+    <div class="cm"><div class="av">N</div><div class="bd"><div class="hd"><span class="nm">Nicolae</span><span class="tm">3小时前</span></div><div class="tx">这个版本流畅多了，就是收藏有点问题，希望能修一下</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>12</span><span class="on"><svg class="i"><use href="#ic-l"/></svg>34</span></div></div></div>
+    <div class="cm"><div class="av g">明</div><div class="bd"><div class="hd"><span class="nm">小明明</span><span class="tag">楼主</span><span class="tm">2小时前</span></div><div class="tx">已经修了，下个版本推给你</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>5</span><span><svg class="i"><use href="#ic-l"/></svg>8</span></div><div class="sub"><div><span class="nm">Nicolae</span>：速度真快，等着更新</div><div class="more">查看全部 5 条回复 ›</div></div></div></div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="sec">
+  <div class="sec-title"><b>方案 14</b><span>内容药丸卡片：整块内容包进大圆角药丸</span></div>
+  <div class="phone s14">
+    <div class="cm"><div class="av">N</div><div class="bd"><div class="hd"><span class="nm">Nicolae</span><span class="tm">3小时前</span></div><div class="tx">这个版本流畅多了，就是收藏有点问题，希望能修一下</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>12</span><span class="on"><svg class="i"><use href="#ic-l"/></svg>34</span></div></div></div>
+    <div class="cm"><div class="av g">明</div><div class="bd"><div class="hd"><span class="nm">小明明</span><span class="tag">楼主</span><span class="tm">2小时前</span></div><div class="tx">已经修了，下个版本推给你</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>5</span><span><svg class="i"><use href="#ic-l"/></svg>8</span></div><div class="sub"><div><span class="nm">Nicolae</span>：速度真快，等着更新</div><div class="more">查看全部 5 条回复 ›</div></div></div></div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="sec">
+  <div class="sec-title"><b>方案 15</b><span>紧凑单行头部：名字和时间挤一行，正文更紧</span></div>
+  <div class="phone s15">
+    <div class="cm"><div class="av">N</div><div class="bd"><div class="hd"><span class="nm">Nicolae</span><span class="tm">3小时前</span></div><div class="tx">这个版本流畅多了，就是收藏有点问题，希望能修一下</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>12</span><span class="on"><svg class="i"><use href="#ic-l"/></svg>34</span></div></div></div>
+    <div class="cm"><div class="av g">明</div><div class="bd"><div class="hd"><span class="nm">小明明</span><span class="tag">楼主</span><span class="tm">2小时前</span></div><div class="tx">已经修了，下个版本推给你</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>5</span><span><svg class="i"><use href="#ic-l"/></svg>8</span></div><div class="sub"><div><span class="nm">Nicolae</span>：速度真快，等着更新</div><div class="more">查看全部 5 条回复 ›</div></div></div></div>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="sec">
+  <div class="sec-title"><b>方案 16</b><span>头像描边环：头像外加一圈主题色描边</span></div>
+  <div class="phone s16">
+    <div class="cm"><div class="av">N</div><div class="bd"><div class="hd"><span class="nm">Nicolae</span><span class="tm">3小时前</span></div><div class="tx">这个版本流畅多了，就是收藏有点问题，希望能修一下</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>12</span><span class="on"><svg class="i"><use href="#ic-l"/></svg>34</span></div></div></div>
+    <div class="cm"><div class="av g">明</div><div class="bd"><div class="hd"><span class="nm">小明明</span><span class="tag">楼主</span><span class="tm">2小时前</span></div><div class="tx">已经修了，下个版本推给你</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>5</span><span><svg class="i"><use href="#ic-l"/></svg>8</span></div><div class="sub"><div><span class="nm">Nicolae</span>：速度真快，等着更新</div><div class="more">查看全部 5 条回复 ›</div></div></div></div>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="sec">
+  <div class="sec-title"><b>方案 17</b><span>内容优先：正文加大加粗排最上，名字时间压到下面</span></div>
+  <div class="phone s17">
+    <div class="cm"><div class="av">N</div><div class="bd"><div class="hd"><span class="nm">Nicolae</span><span class="tm">3小时前</span></div><div class="tx">这个版本流畅多了，就是收藏有点问题，希望能修一下</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>12</span><span class="on"><svg class="i"><use href="#ic-l"/></svg>34</span></div></div></div>
+    <div class="cm"><div class="av g">明</div><div class="bd"><div class="hd"><span class="nm">小明明</span><span class="tag">楼主</span><span class="tm">2小时前</span></div><div class="tx">已经修了，下个版本推给你</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>5</span><span><svg class="i"><use href="#ic-l"/></svg>8</span></div><div class="sub"><div><span class="nm">Nicolae</span>：速度真快，等着更新</div><div class="more">查看全部 5 条回复 ›</div></div></div></div>
+  </div>
+</section>
+
+<!-- 18 -->
+<section class="sec">
+  <div class="sec-title"><b>方案 18</b><span>液态玻璃卡：半透明卡 + 背景模糊（对齐 iOS26 底栏）</span></div>
+  <div class="phone s18">
+    <div class="cm"><div class="av">N</div><div class="bd"><div class="hd"><span class="nm">Nicolae</span><span class="tm">3小时前</span></div><div class="tx">这个版本流畅多了，就是收藏有点问题，希望能修一下</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>12</span><span class="on"><svg class="i"><use href="#ic-l"/></svg>34</span></div></div></div>
+    <div class="cm"><div class="av g">明</div><div class="bd"><div class="hd"><span class="nm">小明明</span><span class="tag">楼主</span><span class="tm">2小时前</span></div><div class="tx">已经修了，下个版本推给你</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>5</span><span><svg class="i"><use href="#ic-l"/></svg>8</span></div><div class="sub"><div><span class="nm">Nicolae</span>：速度真快，等着更新</div><div class="more">查看全部 5 条回复 ›</div></div></div></div>
+  </div>
+</section>
+
+<!-- 19 -->
+<section class="sec">
+  <div class="sec-title"><b>方案 19</b><span>单卡片流：所有评论装进同一张卡，内部用分隔线</span></div>
+  <div class="phone s19">
+    <div class="cm"><div class="av">N</div><div class="bd"><div class="hd"><span class="nm">Nicolae</span><span class="tm">3小时前</span></div><div class="tx">这个版本流畅多了，就是收藏有点问题，希望能修一下</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>12</span><span class="on"><svg class="i"><use href="#ic-l"/></svg>34</span></div></div></div>
+    <div class="cm"><div class="av g">明</div><div class="bd"><div class="hd"><span class="nm">小明明</span><span class="tag">楼主</span><span class="tm">2小时前</span></div><div class="tx">已经修了，下个版本推给你</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>5</span><span><svg class="i"><use href="#ic-l"/></svg>8</span></div><div class="sub"><div><span class="nm">Nicolae</span>：速度真快，等着更新</div><div class="more">查看全部 5 条回复 ›</div></div></div></div>
+  </div>
+</section>
+
+<!-- 20 -->
+<section class="sec">
+  <div class="sec-title"><b>方案 20</b><span>线程树：二级回复缩进 + 连接线，层次一眼看清</span></div>
+  <div class="phone s20">
+    <div class="cm"><div class="av">N</div><div class="bd"><div class="hd"><span class="nm">Nicolae</span><span class="tm">3小时前</span></div><div class="tx">这个版本流畅多了，就是收藏有点问题，希望能修一下</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>12</span><span class="on"><svg class="i"><use href="#ic-l"/></svg>34</span></div></div></div>
+    <div class="cm"><div class="av g">明</div><div class="bd"><div class="hd"><span class="nm">小明明</span><span class="tag">楼主</span><span class="tm">2小时前</span></div><div class="tx">已经修了，下个版本推给你</div><div class="act"><span><svg class="i"><use href="#ic-r"/></svg>5</span><span><svg class="i"><use href="#ic-l"/></svg>8</span></div><div class="sub"><div><span class="nm">Nicolae</span>：速度真快，等着更新</div><div class="more">查看全部 5 条回复 ›</div></div></div></div>
+  </div>
+</section>
+
+</div>
+
+<footer>支持深浅色自动切换 · 选一个编号，我按该方案改 FeedReplyCard.kt</footer>
+</body>
+</html>
