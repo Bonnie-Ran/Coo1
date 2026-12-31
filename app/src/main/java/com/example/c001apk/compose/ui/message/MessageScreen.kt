@@ -1,5 +1,6 @@
 package com.example.c001apk.compose.ui.message
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -44,7 +46,10 @@ import com.example.c001apk.compose.ui.component.cards.iconList
 import com.example.c001apk.compose.ui.component.cards.titleList
 import com.example.c001apk.compose.ui.notification.NoticeType
 import com.example.c001apk.compose.util.ReportType
+import com.example.c001apk.compose.util.isScrollingUp
 import com.example.c001apk.compose.util.makeToast
+import com.example.c001apk.compose.util.topBarEnter
+import com.example.c001apk.compose.util.topBarExit
 
 /**
  * Created by bggRGjQaUbCoE on 2024/6/2
@@ -61,6 +66,7 @@ fun MessageScreen(
     onReport: (String, ReportType) -> Unit,
     onViewNotice: (String) -> Unit,
     onViewHistory: (String) -> Unit,
+    isScrollingUp: ((Boolean) -> Unit)? = null,
 ) {
 
     val context = LocalContext.current
@@ -73,8 +79,12 @@ fun MessageScreen(
     var showLogoutDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     val state = rememberPullToRefreshState()
+    val lazyListState = rememberLazyListState()
     val pickViewModel = hiltViewModel<CollectionPickViewModel>()
     var collectTarget by remember { mutableStateOf<String?>(null) }
+
+    val scrollingUp = lazyListState.isScrollingUp()
+    isScrollingUp?.invoke(scrollingUp)
 
     LaunchedEffect(prefs.isLogin) {
         if (prefs.isLogin && viewModel.fffList.isEmpty()) {
@@ -91,22 +101,28 @@ fun MessageScreen(
                 .padding(top = paddingValues.calculateTopPadding())
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            MessageHeaderCard(
-                modifier = Modifier.padding(
-                    start = paddingValues.calculateLeftPadding(layoutDirection),
-                ),
-                isLogin = prefs.isLogin,
-                userAvatar = prefs.userAvatar,
-                userName = prefs.username,
-                level = prefs.level,
-                experience = prefs.experience,
-                nextLevelExperience = prefs.nextLevelExperience,
-                onLogin = onLogin,
-                onLogout = {
-                    showLogoutDialog = true
-                },
-                onViewUser = onViewUser
-            )
+            AnimatedVisibility(
+                visible = scrollingUp,
+                enter = topBarEnter(),
+                exit = topBarExit(),
+            ) {
+                MessageHeaderCard(
+                    modifier = Modifier.padding(
+                        start = paddingValues.calculateLeftPadding(layoutDirection),
+                    ),
+                    isLogin = prefs.isLogin,
+                    userAvatar = prefs.userAvatar,
+                    userName = prefs.username,
+                    level = prefs.level,
+                    experience = prefs.experience,
+                    nextLevelExperience = prefs.nextLevelExperience,
+                    onLogin = onLogin,
+                    onLogout = {
+                        showLogoutDialog = true
+                    },
+                    onViewUser = onViewUser
+                )
+            }
 
             PullToRefreshBox(
                 modifier = Modifier.padding(
@@ -126,6 +142,7 @@ fun MessageScreen(
             ) {
                 LazyColumn(
                     Modifier.fillMaxSize(),
+                    state = lazyListState,
                     contentPadding = PaddingValues(top = 10.dp, bottom = 120.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {

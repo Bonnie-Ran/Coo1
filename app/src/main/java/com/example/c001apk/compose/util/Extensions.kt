@@ -22,6 +22,15 @@ import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -34,6 +43,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.geometry.Offset
@@ -290,6 +300,27 @@ fun LazyListState.isScrollingUp(): Boolean {
         }
     }.value
 }
+
+@Composable
+fun ScrollState.isScrollingUp(): Boolean {
+    var previousScrollOffset by remember(this) { mutableIntStateOf(value) }
+    return remember(this) {
+        derivedStateOf {
+            (previousScrollOffset >= value).also {
+                previousScrollOffset = value
+            }
+        }
+    }.value
+}
+
+/** 顶栏跟随滚动隐藏/出现：与底栏同款无回弹 spring；必须从顶部收展（expandFrom/shrinkTowards = Top），否则滑动中会露底色缝隙。 */
+fun topBarEnter(): EnterTransition =
+    slideInVertically(spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow)) { -it } +
+        expandVertically(spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow), expandFrom = Alignment.Top)
+
+fun topBarExit(): ExitTransition =
+    slideOutVertically(spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow)) { -it } +
+        shrinkVertically(spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow), shrinkTowards = Alignment.Top)
 
 inline val String?.encode: String
     get() = URLEncoder.encode(this?.replace("%", "%25")?.replace("+", "%2B"), UTF8)

@@ -49,6 +49,7 @@ fun HomeTopicScreen(
     onViewFeed: (String, Boolean) -> Unit,
     onOpenLink: (String, String?) -> Unit,
     onCopyText: (String?) -> Unit,
+    isScrollingUp: ((Boolean) -> Unit)? = null,
 ) {
 
     val viewModel =
@@ -193,6 +194,7 @@ fun HomeTopicScreen(
                                 onOpenLink = onOpenLink,
                                 onCopyText = onCopyText,
                                 isHomeFeed = true,
+                                isScrollingUp = isScrollingUp,
                             )
                         }
 

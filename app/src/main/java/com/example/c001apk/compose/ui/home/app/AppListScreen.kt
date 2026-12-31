@@ -28,6 +28,7 @@ import androidx.core.view.isVisible
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.example.c001apk.compose.util.isScrollingUp
 import com.example.c001apk.compose.util.longVersionCodeCompat
 
 /**
@@ -38,7 +39,8 @@ import com.example.c001apk.compose.util.longVersionCodeCompat
 fun AppListScreen(
     refreshState: Boolean,
     resetRefreshState: () -> Unit,
-    onViewApp: (String) -> Unit
+    onViewApp: (String) -> Unit,
+    isScrollingUp: ((Boolean) -> Unit)? = null,
 ) {
 
     val viewModel = hiltViewModel<AppListViewModel>()
@@ -56,6 +58,8 @@ fun AppListScreen(
             }
         }
     }
+
+    isScrollingUp?.invoke(lazyListState.isScrollingUp())
 
     PullToRefreshBox(
         state = state,

@@ -24,6 +24,7 @@ fun CarouselContentScreen(
     onCopyText: (String?) -> Unit,
     isHomeFeed: Boolean = false,
     onReport: ((String, ReportType) -> Unit)? = null,
+    isScrollingUp: ((Boolean) -> Unit)? = null,
 ) {
 
     val viewModel =
@@ -42,6 +43,7 @@ fun CarouselContentScreen(
         onCopyText = onCopyText,
         isHomeFeed = isHomeFeed,
         onReport = onReport,
+        isScrollingUp = isScrollingUp,
     )
 
     val context = LocalContext.current

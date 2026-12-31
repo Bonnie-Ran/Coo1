@@ -69,6 +69,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.ui.text.style.TextAlign
 import com.example.c001apk.compose.util.noRippleClickable
+import com.example.c001apk.compose.util.topBarEnter
+import com.example.c001apk.compose.util.topBarExit
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import com.example.c001apk.compose.util.makeToast
@@ -102,6 +104,8 @@ fun HomeScreen(
     refreshState: Boolean,
     resetRefreshState: () -> Unit,
     onRefresh: () -> Unit,
+    isScrollingUp: Boolean,
+    onScrollingUpChange: (Boolean) -> Unit,
     onSearch: () -> Unit,
     onViewUser: (String) -> Unit,
     onViewFeed: (String, Boolean) -> Unit,
@@ -131,7 +135,6 @@ fun HomeScreen(
         initialPage = feedPageIndex,
         pageCount = { tabList.size }
     )
-    var isScrollingUp by remember { mutableStateOf(false) }
 
     // 弹窗里实时增减栏目后，当前页可能越界，需要收回到最后一页
     LaunchedEffect(tabList.size) {
@@ -179,42 +182,48 @@ fun HomeScreen(
                 .background(MaterialTheme.colorScheme.background)
                 .layerBackdrop(fabBackdrop),
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(44.dp)
-                    .clip(RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp))
-                    .background(MaterialTheme.colorScheme.surface),
-                verticalAlignment = Alignment.CenterVertically,
+            AnimatedVisibility(
+                visible = isScrollingUp,
+                enter = topBarEnter(),
+                exit = topBarExit(),
             ) {
-                IosTabRow(
-                    tabs = tabList.map { it.displayName },
-                    selectedIndex = pagerState.currentPage,
-                    onSelected = { index ->
-                        if (pagerState.currentPage == index) {
-                            onRefresh()
-                        }
-                        scope.launch { pagerState.animateScrollToPage(index) }
-                    },
-                    modifier = Modifier.weight(1f),
-                    horizontalPadding = 7,
-                    centerWhenFits = true,
-                    onLongPress = {
-                        hiddenSnapshot = hiddenTabs
-                        showEditDialog = true
-                    },
-                )
-                IconButton(
-                    onClick = { onSearch() },
+                Row(
                     modifier = Modifier
-                        .padding(end = 4.dp)
-                        .size(36.dp)
+                        .fillMaxWidth()
+                        .height(44.dp)
+                        .clip(RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp))
+                        .background(MaterialTheme.colorScheme.surface),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Search,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    IosTabRow(
+                        tabs = tabList.map { it.displayName },
+                        selectedIndex = pagerState.currentPage,
+                        onSelected = { index ->
+                            if (pagerState.currentPage == index) {
+                                onRefresh()
+                            }
+                            scope.launch { pagerState.animateScrollToPage(index) }
+                        },
+                        modifier = Modifier.weight(1f),
+                        horizontalPadding = 7,
+                        centerWhenFits = true,
+                        onLongPress = {
+                            hiddenSnapshot = hiddenTabs
+                            showEditDialog = true
+                        },
                     )
+                    IconButton(
+                        onClick = { onSearch() },
+                        modifier = Modifier
+                            .padding(end = 4.dp)
+                            .size(36.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Search,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
 
@@ -239,7 +248,7 @@ fun HomeScreen(
                             onCopyText = onCopyText,
                             onReport = onReport,
                             isScrollingUp = {
-                                isScrollingUp = it
+                                onScrollingUpChange(it)
                             }
                         )
 
@@ -247,6 +256,7 @@ fun HomeScreen(
                         refreshState = refreshState,
                         resetRefreshState = resetRefreshState,
                         onViewApp = onViewApp,
+                        isScrollingUp = onScrollingUpChange,
                     )
 
                     TabType.TOPIC, TabType.PRODUCT -> HomeTopicScreen(
@@ -254,7 +264,8 @@ fun HomeScreen(
                         onViewUser = onViewUser,
                         onViewFeed = onViewFeed,
                         onOpenLink = onOpenLink,
-                        onCopyText = onCopyText
+                        onCopyText = onCopyText,
+                        isScrollingUp = onScrollingUpChange,
                     )
                 }
 

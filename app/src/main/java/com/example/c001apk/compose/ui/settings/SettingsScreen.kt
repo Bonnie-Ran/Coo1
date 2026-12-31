@@ -6,6 +6,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import com.example.c001apk.compose.ui.component.Ios26TopBar
 
 import androidx.compose.material.icons.filled.MoreHoriz
@@ -24,6 +25,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -111,6 +114,9 @@ import com.example.c001apk.compose.util.CacheDataManager.clearAllCache
 import com.example.c001apk.compose.util.CacheDataManager.getTotalCacheSize
 import com.example.c001apk.compose.util.FontManager
 import com.example.c001apk.compose.util.TokenDeviceUtils.encode
+import com.example.c001apk.compose.util.isScrollingUp
+import com.example.c001apk.compose.util.topBarEnter
+import com.example.c001apk.compose.util.topBarExit
 import com.example.c001apk.compose.util.Utils.randomMacAddress
 import com.example.c001apk.compose.util.makeToast
 import com.example.c001apk.compose.util.openInBrowser
@@ -184,12 +190,16 @@ fun SettingsScreen(
     onParamsClick: () -> Unit,
     onAboutClick: () -> Unit,
     onViewBlackList: (String) -> Unit,
+    isScrollingUp: ((Boolean) -> Unit)? = null,
 ) {
 
     val prefs = LocalUserPreferences.current
     val rememberScrollState = rememberScrollState()
     val layoutDirection = LocalLayoutDirection.current
     val context = LocalContext.current
+
+    val scrollingUp = rememberScrollState.isScrollingUp()
+    isScrollingUp?.invoke(scrollingUp)
 
     // 本地字体选择（全局应用）
     var fontName by remember { mutableStateOf(FontManager.getFontName(context)) }
@@ -227,45 +237,56 @@ fun SettingsScreen(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            Ios26TopBar(
-                rounded = true,
-                title = {
-                    Text(
-                        text = "设置",
-                        modifier = Modifier.fillMaxWidth(),
-                        textAlign = TextAlign.Center,
-                    )
-                },
-                actions = {
-                    Box(Modifier.wrapContentSize(Alignment.TopEnd)) {
-                        IconButton(onClick = { dropdownMenuExpanded = true }) {
-                            Icon(
-                                Icons.Default.MoreHoriz,
-                                contentDescription = Icons.Default.MoreHoriz.name
+            Column {
+                // 状态栏高度始终保留：标题栏滑走后内容仍从状态栏下方开始，不会顶到状态栏底下
+                Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
+                AnimatedVisibility(
+                    visible = scrollingUp,
+                    enter = topBarEnter(),
+                    exit = topBarExit(),
+                ) {
+                    Ios26TopBar(
+                        rounded = true,
+                        windowInsets = WindowInsets(0, 0, 0, 0),
+                        title = {
+                            Text(
+                                text = "设置",
+                                modifier = Modifier.fillMaxWidth(),
+                                textAlign = TextAlign.Center,
                             )
-                        }
+                        },
+                        actions = {
+                            Box(Modifier.wrapContentSize(Alignment.TopEnd)) {
+                                IconButton(onClick = { dropdownMenuExpanded = true }) {
+                                    Icon(
+                                        Icons.Default.MoreHoriz,
+                                        contentDescription = Icons.Default.MoreHoriz.name
+                                    )
+                                }
 
-                        DropdownMenu(
-                            expanded = dropdownMenuExpanded,
-                            onDismissRequest = { dropdownMenuExpanded = false }
-                        ) {
-                            listOf("反馈", "关于").forEachIndexed { index, menu ->
-                                DropdownMenuItem(
-                                    text = { Text(menu) },
-                                    onClick = {
-                                        dropdownMenuExpanded = false
-                                        when (index) {
-                                            0 -> context.openInBrowser("$URL_SOURCE_CODE/issues")
+                                DropdownMenu(
+                                    expanded = dropdownMenuExpanded,
+                                    onDismissRequest = { dropdownMenuExpanded = false }
+                                ) {
+                                    listOf("反馈", "关于").forEachIndexed { index, menu ->
+                                        DropdownMenuItem(
+                                            text = { Text(menu) },
+                                            onClick = {
+                                                dropdownMenuExpanded = false
+                                                when (index) {
+                                                    0 -> context.openInBrowser("$URL_SOURCE_CODE/issues")
 
-                                            1 -> showAboutDialog = true
-                                        }
+                                                    1 -> showAboutDialog = true
+                                                }
+                                            }
+                                        )
                                     }
-                                )
+                                }
                             }
-                        }
-                    }
-                },
-            )
+                        },
+                    )
+                }
+            }
         }
     ) { paddingValues ->
         Column(
