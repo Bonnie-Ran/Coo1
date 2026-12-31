@@ -75,28 +75,56 @@ object CacheDataManager {
     /**
      * 清空方法
      *
+     * 只删除 cacheDir 内部的子项，**保留 cacheDir 目录本身**。
+     * 旧实现把 cacheDir 自己 delete() 掉了，系统不会自动重建，
+     * 导致清理一次之后 Coil / Mojito / OkHttp 全部写不进缓存，只能手动「清除数据」恢复。
+     *
      * @param context
      */
     @OptIn(ExperimentalCoilApi::class)
     fun clearAllCache(context: Context) {
-        deleteDir(context.cacheDir)
+        // 先走 Coil 自己的 API 清内存 + 磁盘缓存（它会正确维护 DiskLruCache 的 journal）
+        runCatching { Coil.imageLoader(context).memoryCache?.clear() }
+        runCatching { Coil.imageLoader(context).diskCache?.clear() }
+        // 再清 cacheDir / externalCacheDir 里的残留（保留目录本身）
+        clearDirContents(context.cacheDir)
         if (Environment.getExternalStorageState() == Environment.MEDIA_MOUNTED) {
-            deleteDir(context.externalCacheDir)
+            clearDirContents(context.externalCacheDir)
         }
-        Coil.imageLoader(context).memoryCache?.clear()
-        Coil.imageLoader(context).diskCache?.clear()
+        // 双保险：cacheDir 必须存在，后续所有写缓存都依赖它
+        runCatching {
+            if (!context.cacheDir.exists()) context.cacheDir.mkdirs()
+        }
     }
 
-    private fun deleteDir(dir: File?): Boolean {
-        if (dir != null && dir.isDirectory()) {
-            dir.list()?.forEach { child ->
-                val success = deleteDir(File(dir, child))
-                if (!success) {
-                    return false
+    /**
+     * 清空目录内容：
+     * - 一级文件（如 topic_blacklist.lck / user_blacklist.lck）直接删；
+     * - 一级子目录（image_cache = Coil diskCache，mojito_images = 大图缓存）保留目录本身，
+     *   只递归清空里面的文件。Coil 的 DiskLruCache 持有目录引用，目录被删掉后写入会持续失败。
+     */
+    private fun clearDirContents(dir: File?) {
+        if (dir == null || !dir.isDirectory) return
+        dir.listFiles()?.forEach { child ->
+            runCatching {
+                if (child.isDirectory) {
+                    child.listFiles()?.forEach { grandChild -> deleteRecursively(grandChild) }
+                } else {
+                    child.delete()
                 }
             }
         }
-        assert(dir != null)
-        return dir?.delete() ?: false
+    }
+
+    /**
+     * 递归删除文件或目录，返回是否删除成功；不使用 fail-fast，尽量删干净。
+     */
+    private fun deleteRecursively(file: File): Boolean {
+        if (file.isDirectory) {
+            file.listFiles()?.forEach { child ->
+                deleteRecursively(child)
+            }
+        }
+        return runCatching { file.delete() }.getOrDefault(false)
     }
 }

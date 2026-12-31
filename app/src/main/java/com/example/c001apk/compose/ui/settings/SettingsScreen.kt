@@ -520,7 +520,7 @@ fun SettingsScreen(
                     },
                     onClean = {
                         clearAllCache(context)
-                        cacheSize = "0 B"
+                        cacheSize = getTotalCacheSize(context)
                     }
                 )
             }
