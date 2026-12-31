@@ -179,17 +179,10 @@ fun FeedCard(
             },
             onCollect = {
                 if (isLogin) {
-                    val want = !effFav
-                    fav = want
-                    // 收藏数同步变化
-                    favNumState = run {
-                        val n = effFavNum.toIntOrNull()
-                        if (n != null) (n + if (want) 1 else -1).coerceAtLeast(0).toString()
-                        else effFavNum
-                    }
-                    // 写入全局同步缓存：详情页/其它列表页也能立刻看到
-                    CollectStateSync.update(data.id.orEmpty(), want, favNumState)
-                    onCollect?.invoke(data.id.orEmpty(), want)
+                    // 状态由 CollectStateSync 统一驱动：
+                    // 点击发请求，成功后 CollectionPickViewModel 会写入缓存，
+                    // 图标/计数随之刷新；失败或弹窗不改变状态，避免「点了又弹回去」。
+                    onCollect?.invoke(data.id.orEmpty(), !effFav)
                 }
             },
             onCollectPick = {

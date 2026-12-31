@@ -15,6 +15,7 @@ import com.example.c001apk.compose.logic.repository.NetworkRepo
 import com.example.c001apk.compose.logic.state.FooterState
 import com.example.c001apk.compose.logic.state.LoadingState
 import com.example.c001apk.compose.ui.base.BaseViewModel
+import com.example.c001apk.compose.ui.base.CollectStateSync
 import com.example.c001apk.compose.ui.base.LikeStateSync
 import com.example.c001apk.compose.ui.base.LikeType
 import com.example.c001apk.compose.ui.history.HistoryType
@@ -603,7 +604,8 @@ class FeedViewModel @AssistedInject constructor(
             )
             networkRepo.addToCollection(data).collect { result ->
                 val response = result.getOrNull()
-                val ok = response != null && response.error != 1
+                val ok = response != null && response.data != null
+                if (ok) CollectStateSync.update(id, true, null)
                 onResult(ok, response?.message ?: if (ok) "已加入我的收藏" else "收藏失败")
             }
         }
@@ -620,7 +622,7 @@ class FeedViewModel @AssistedInject constructor(
             )
             networkRepo.removeFromCollection(data).collect { result ->
                 val response = result.getOrNull()
-                val ok = response != null && response.error != 1
+                val ok = response != null && response.data != null
                 onResult(ok, response?.message ?: if (ok) "已取消我的收藏" else "操作失败")
             }
         }
@@ -634,7 +636,7 @@ class FeedViewModel @AssistedInject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             networkRepo.deleteCollection(hashMapOf("id" to collectionId)).collect { result ->
                 val response = result.getOrNull()
-                val ok = response != null && response.error != 1
+                val ok = response != null && response.data != null
                 onResult(ok, response?.message ?: if (ok) "已删除收藏单" else "删除失败")
             }
         }
@@ -650,7 +652,7 @@ class FeedViewModel @AssistedInject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             networkRepo.createCollection(hashMapOf("title" to trimmed)).collect { result ->
                 val response = result.getOrNull()
-                val ok = response != null && response.error != 1
+                val ok = response != null && response.data != null
                 onResult(ok, response?.message ?: if (ok) "收藏夹已创建" else "创建失败")
                 if (ok) {
                     delay(600)

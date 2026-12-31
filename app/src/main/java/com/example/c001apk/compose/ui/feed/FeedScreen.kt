@@ -91,6 +91,7 @@ import com.example.c001apk.compose.R
 import com.example.c001apk.compose.constant.Constants.EMPTY_STRING
 import com.example.c001apk.compose.logic.model.HomeFeedResponse
 import com.example.c001apk.compose.logic.state.LoadingState
+import com.example.c001apk.compose.ui.base.CollectStateSync
 import com.example.c001apk.compose.ui.base.LikeType
 import com.example.c001apk.compose.ui.component.ArticleItem
 import com.example.c001apk.compose.ui.component.BackButton
@@ -432,8 +433,9 @@ fun FeedScreen(
                                 },
                                 onCollect = {
                                     if (isLogin) {
-                                        val currentFav =
-                                            (response.userAction?.collect ?: 0) == 1
+                                        val currentFav = CollectStateSync
+                                            .get(response.id.orEmpty())?.collected
+                                            ?: ((response.userAction?.collect ?: 0) == 1)
                                         pickViewModel.quickFavorite(
                                             response.id.orEmpty(),
                                             !currentFav
@@ -444,7 +446,8 @@ fun FeedScreen(
                                     }
                                 },
                                 onCollectPick = { showCollectDialog = true },
-                                isFav = (response.userAction?.collect ?: 0) == 1,
+                                isFav = CollectStateSync.get(response.id.orEmpty())?.collected
+                                    ?: ((response.userAction?.collect ?: 0) == 1),
                                 favNum = response.favnum.orEmpty(),
                                 onViewUser = onViewUser,
                             )

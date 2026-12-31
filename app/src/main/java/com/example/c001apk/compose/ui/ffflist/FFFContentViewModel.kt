@@ -74,7 +74,7 @@ class FFFContentViewModel @AssistedInject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             networkRepo.deleteCollection(hashMapOf("id" to collectionId)).collect { result ->
                 val response = result.getOrNull()
-                val ok = response != null && response.error != 1
+                val ok = response != null && response.data != null
                 onResult(ok, response?.message ?: if (ok) "已删除收藏单" else "删除失败")
                 if (ok) {
                     val list = (loadingState as? LoadingState.Success)?.response

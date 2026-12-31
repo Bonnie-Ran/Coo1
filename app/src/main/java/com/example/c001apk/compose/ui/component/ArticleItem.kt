@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.c001apk.compose.logic.model.FeedArticleContentBean
 import com.example.c001apk.compose.logic.model.HomeFeedResponse
+import com.example.c001apk.compose.ui.base.CollectStateSync
 import com.example.c001apk.compose.ui.component.cards.FeedArticleCard
 import com.example.c001apk.compose.ui.component.cards.FeedBottomInfo
 import com.example.c001apk.compose.ui.component.cards.FeedRows
@@ -74,6 +75,8 @@ fun LazyListScope.ArticleItem(
     }
 
     item(key = "bottom") {
+        // 读取全局收藏同步缓存：收藏/取消后立即刷新图标，不再停在初始状态
+        val collectSync = CollectStateSync.get(response.id.orEmpty())
         FeedBottomInfo(
             modifier = Modifier
                 .padding(horizontal = 16.dp)
@@ -83,8 +86,8 @@ fun LazyListScope.ArticleItem(
             dateline = response.dateline ?: 0,
             replyNum = response.replynum.orEmpty(),
             likeNum = response.likenum.orEmpty(),
-            favNum = favNum,
-            isFav = isFav,
+            favNum = collectSync?.count ?: favNum,
+            isFav = collectSync?.collected ?: isFav,
             feedId = response.id,
             onViewFeed = {},
             onLike = onLike,

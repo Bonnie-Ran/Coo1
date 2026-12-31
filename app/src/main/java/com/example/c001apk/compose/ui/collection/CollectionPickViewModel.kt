@@ -73,8 +73,9 @@ class CollectionPickViewModel @Inject constructor(
             )
             networkRepo.addToCollection(data).collect { result ->
                 val response = result.getOrNull()
-                val ok = response != null && response.error != 1
-                // 成功后写入全局收藏同步缓存：详情页/列表页返回后图标与计数立刻同步
+                // 成功时 data 非空（{favnum,collect}）；失败时 data=null 且 message 非空
+                // （如 error=-5「该内容已存在」、error=-2「无权」），不能用 error != 1 判断
+                val ok = response != null && response.data != null
                 if (ok) CollectStateSync.update(targetId, true, null)
                 onResult(ok, response?.message ?: if (ok) "已收藏" else "收藏失败")
             }
@@ -95,7 +96,7 @@ class CollectionPickViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             networkRepo.createCollection(hashMapOf("title" to trimmed)).collect { result ->
                 val response = result.getOrNull()
-                val created = response != null && response.error != 1
+                val created = response != null && response.data != null
                 if (!created) {
                     onResult(false, response?.message ?: "创建失败")
                 } else {
@@ -222,25 +223,28 @@ class CollectionPickViewModel @Inject constructor(
         }
     }
 
-    /** 在指定收藏单的 itemlist 里找这条帖子的 collection_item_info.id */
+    /** 在指定收藏单的 itemlist 里找这条帖子的 collection_item_info.id（遍历所有页） */
     private suspend fun findItemId(collectionId: String?, targetId: String): String? {
         if (collectionId.isNullOrEmpty()) return null
-        var state: LoadingState<List<HomeFeedResponse.Data>> = LoadingState.Loading
-        networkRepo.getFollowList(
-            url = "/v6/collection/itemlist",
-            uid = null,
-            id = collectionId,
-            showDefault = null,
-            page = 1,
-            lastItem = null,
-        ).collect { state = it }
-        return (state as? LoadingState.Success)?.response
-            ?.firstOrNull {
-                it.id == targetId ||
-                    it.entityId == targetId ||
-                    it.collectionItemInfo?.targetId == targetId
+        for (page in 1..10) {
+            var state: LoadingState<List<HomeFeedResponse.Data>> = LoadingState.Loading
+            networkRepo.getFollowList(
+                url = "/v6/collection/itemlist",
+                uid = null,
+                id = collectionId,
+                showDefault = null,
+                page = page,
+                lastItem = null,
+            ).collect { state = it }
+            val list = (state as? LoadingState.Success)?.response ?: return null
+            // 优先匹配 collection_item_info.targetId（这类条目可能没有顶层 id）
+            val hit = list.firstOrNull { item ->
+                item.collectionItemInfo?.targetId == targetId
             }
-            ?.collectionItemInfo?.id
+            if (hit != null) return hit.collectionItemInfo?.id
+            if (list.isEmpty()) break
+        }
+        return null
     }
 
     /** 真正调用官方移除接口 */
@@ -251,8 +255,8 @@ class CollectionPickViewModel @Inject constructor(
     ) {
         networkRepo.removeFromCollection(hashMapOf("itemId" to itemId)).collect { r ->
             val resp = r.getOrNull()
-            val ok = resp != null && resp.error != 1
-            // 成功后写入全局收藏同步缓存：详情页/列表页返回后图标立刻变未收藏
+            // 取消成功返回 {"data":"删除成功"}；失败时 data=null 且 message 非空
+            val ok = resp != null && resp.data != null
             if (ok) CollectStateSync.update(targetId, false, null)
             withContext(Dispatchers.Main) {
                 onResult(ok, resp?.message ?: if (ok) "已取消收藏" else "取消失败")
